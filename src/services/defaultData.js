@@ -92,9 +92,10 @@ export const DEFAULT_LOCATIONS = [
     id: 'branch-2',
     name: 'Branch 2 – Byculla',
     slug: 'byculla-mumbai',
-    address: 'Byculla, Mumbai, Maharashtra',
+    address:
+      'Peninsula Salsette 27, The New Great Eastern Mills, Dr. Babasaheb Ambedkar Road, Byculla East, Mumbai – 400027',
     city: 'Mumbai, Maharashtra',
-    area: 'Byculla',
+    area: 'Byculla East',
     phone: '',
     whatsapp: '',
     email: '',
@@ -104,9 +105,9 @@ export const DEFAULT_LOCATIONS = [
     availableServices: ['ortho-1', 'ortho-2', 'ortho-7', 'ortho-8', 'ortho-11', 'ortho-12'],
     assignedDoctors: ['doc-ajay-rathod'],
     googleMapsEmbedUrl:
-      'https://maps.google.com/maps?q=Byculla%2C%20Mumbai%2C%20Maharashtra&t=&z=14&ie=UTF8&iwloc=&output=embed',
+      'https://maps.google.com/maps?q=Peninsula%20Salsette%2027%2C%20The%20New%20Great%20Eastern%20Mills%2C%20Dr.%20Babasaheb%20Ambedkar%20Road%2C%20Byculla%20East%2C%20Mumbai%2C%20Maharashtra%20400027&t=&z=16&ie=UTF8&iwloc=&output=embed',
     googleMapsDirectionsUrl:
-      'https://www.google.com/maps/search/?api=1&query=Byculla%2C+Mumbai%2C+Maharashtra',
+      'https://www.google.com/maps/search/?api=1&query=Peninsula+Salsette+27%2C+The+New+Great+Eastern+Mills%2C+Dr.+Babasaheb+Ambedkar+Road%2C+Byculla+East%2C+Mumbai+400027',
     latitude: '',
     longitude: '',
     isMainBranch: false,
@@ -114,7 +115,8 @@ export const DEFAULT_LOCATIONS = [
     isVerified: true,
     isDemo: false,
     displayOrder: 2,
-    notes: 'Byculla, Mumbai clinic branch.',
+    notes:
+      'Byculla East branch at Peninsula Salsette 27, The New Great Eastern Mills, Dr. Babasaheb Ambedkar Road, Byculla East, Mumbai – 400027.',
   },
   {
     id: 'branch-3',

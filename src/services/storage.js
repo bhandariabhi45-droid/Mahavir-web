@@ -300,6 +300,34 @@ export function initializeAllStorage() {
       }
       window.localStorage.setItem('mahavir_about_plaque_v12', '1');
     }
+    if (!window.localStorage.getItem('mahavir_byculla_address_v13')) {
+      const rawLocs = window.localStorage.getItem(STORAGE_KEYS.LOCATIONS);
+      const defByculla = (CONTENT_DEFAULTS[STORAGE_KEYS.LOCATIONS] || []).find(
+        (loc) => loc.id === 'branch-2'
+      );
+      if (rawLocs && defByculla) {
+        const parsedLocs = safeParseJSON(rawLocs, null);
+        if (Array.isArray(parsedLocs)) {
+          const updatedLocs = parsedLocs.map((loc) => {
+            if (loc.id !== 'branch-2') return loc;
+            const isLegacyAddress =
+              !loc.address || /^Byculla,\s*Mumbai,\s*Maharashtra$/i.test(loc.address.trim());
+            if (!isLegacyAddress) return loc;
+            return {
+              ...loc,
+              address: defByculla.address,
+              area: defByculla.area,
+              city: defByculla.city,
+              googleMapsEmbedUrl: defByculla.googleMapsEmbedUrl,
+              googleMapsDirectionsUrl: defByculla.googleMapsDirectionsUrl,
+              notes: defByculla.notes,
+            };
+          });
+          saveKey(STORAGE_KEYS.LOCATIONS, updatedLocs);
+        }
+      }
+      window.localStorage.setItem('mahavir_byculla_address_v13', '1');
+    }
   } catch {
     // Ignore migration errors
   }
