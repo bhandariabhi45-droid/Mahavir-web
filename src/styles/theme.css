@@ -1,0 +1,89 @@
+:root {
+  /* Brand Palette - Cream, Champagne & Golden Lotus Gold */
+  --gold-primary: #D4A017;
+  --gold-secondary: #A87912;
+  --gold-light: #F3D77A;
+  --gold-deep: #7A5408;
+  --gold-glow: rgba(212, 160, 23, 0.25);
+  --gold-tint: rgba(212, 160, 23, 0.10);
+
+  /* Cream & Champagne Surfaces (Replacing black surfaces) */
+  --cream-base: #FAF6EC;
+  --cream-soft: #FFFDF8;
+  --cream-warm: #F4ECDA;
+  --cream-champagne: #EDE2C8;
+  --cream-border: #E5D7B8;
+
+  /* Typography Ink (Warm Espresso-Bronze, high contrast on cream) */
+  --ink-primary: #2B2216;
+  --ink-secondary: #5A4C3A;
+  --ink-muted: #7C6E5A;
+
+  /* Compatibility Aliases */
+  --black: #2B2216;
+  --charcoal: #F4ECDA;
+  --ivory: #FAF6EC;
+  --white: #FFFDF8;
+  --grey-light: #F2EBD9;
+
+  /* Dynamic Semantic Tokens (Editable via ThemeManager) */
+  --bg-page: var(--cream-base);
+  --bg-surface: var(--cream-soft);
+  --bg-surface-alt: var(--cream-warm);
+  --bg-dark: var(--cream-warm);
+  --bg-dark-elevated: var(--cream-champagne);
+
+  --text-primary: var(--ink-primary);
+  --text-secondary: var(--ink-secondary);
+  --text-muted: var(--ink-muted);
+  --text-on-dark: var(--ink-primary);
+  --text-muted-dark: var(--ink-secondary);
+
+  --border-subtle: rgba(168, 121, 18, 0.18);
+  --border-dark: rgba(168, 121, 18, 0.28);
+  --border-gold: rgba(212, 160, 23, 0.45);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Radii & Geometry */
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-btn: 8px;
+
+  /* Gradients & Shadows */
+  --gold-gradient: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-primary) 52%, var(--gold-secondary) 100%);
+  --cream-gradient: linear-gradient(160deg, #FFFDF8 0%, #F6EFE0 55%, #EEE2C7 100%);
+  --dark-gradient: var(--cream-gradient);
+  --shadow-card: 0 10px 32px rgba(122, 84, 8, 0.08);
+  --shadow-card-hover: 0 20px 44px rgba(122, 84, 8, 0.15);
+  --shadow-gold: 0 10px 28px rgba(212, 160, 23, 0.28);
+
+  /* Layout Rhythm */
+  --nav-height: 80px;
+  --container-max: 1280px;
+  --section-pad: clamp(3.75rem, 6vw, 5.75rem);
+
+  /* Transitions */
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 200ms var(--ease-luxury);
+  --transition-base: 360ms var(--ease-luxury);
+}
+
+/* Optional Warm Dark Mode if explicitly chosen in Admin Theme Settings */
+html[data-theme-mode="dark"] {
+  --bg-page: #241D14;
+  --bg-surface: #2F261B;
+  --bg-surface-alt: #3A2F21;
+  --bg-dark: #201911;
+  --bg-dark-elevated: #2B2217;
+  --dark-gradient: linear-gradient(160deg, #241D14 0%, #2F261B 100%);
+  --text-primary: #FAF6EC;
+  --text-secondary: #DED4BE;
+  --text-muted: #B6A88D;
+  --text-on-dark: #FAF6EC;
+  --text-muted-dark: #DED4BE;
+  --border-subtle: rgba(243, 215, 122, 0.22);
+}

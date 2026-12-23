@@ -1,0 +1,187 @@
+/* Mahavir Clinic Admin Dashboard — Warm Cream & Gold Theme */
+
+.admin-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  background: #FAF6EC;
+  color: #2B2216;
+}
+
+.admin-sidebar {
+  background: linear-gradient(180deg, #F5ECDA 0%, #EDE1C8 100%);
+  color: #2B2216;
+  border-right: 1px solid rgba(168, 121, 18, 0.3);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
+  z-index: 50;
+}
+
+.admin-sidebar-brand {
+  padding: 1.25rem 1.2rem;
+  border-bottom: 1px solid rgba(168, 121, 18, 0.22);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.admin-nav-list {
+  padding: 0.9rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+}
+
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.62rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #4A3D2C;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.admin-nav-link:hover {
+  background: rgba(212, 160, 23, 0.16);
+  color: #7A5408;
+}
+
+.admin-nav-link.active {
+  background: linear-gradient(135deg, #F3D77A 0%, #D4A017 60%, #A87912 100%);
+  color: #231B0E;
+  font-weight: 600;
+}
+
+.admin-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-topbar {
+  background: #FFFDF8;
+  border-bottom: 1px solid rgba(168, 121, 18, 0.2);
+  padding: 0.85rem 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.admin-content {
+  padding: 1.75rem;
+  max-width: 1320px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.admin-card {
+  background: #FFFDF8;
+  border: 1px solid rgba(168, 121, 18, 0.2);
+  border-radius: 12px;
+  padding: 1.4rem;
+  box-shadow: 0 6px 20px rgba(122, 84, 8, 0.06);
+}
+
+.admin-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-page-head h1 {
+  font-size: 2rem;
+}
+
+.admin-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 0.8rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(168, 121, 18, 0.14);
+  vertical-align: top;
+}
+
+.admin-table th {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7A5408;
+  font-weight: 700;
+  background: #F4ECDA;
+}
+
+.admin-toast {
+  padding: 0.85rem 1.15rem;
+  border-radius: 10px;
+  border: 1px solid var(--gold-primary);
+  background: rgba(212, 160, 23, 0.14);
+  color: #2B2216;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.admin-mobile-trigger {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .admin-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 270px;
+    transform: translateX(-100%);
+    transition: transform 240ms ease;
+  }
+
+  .admin-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .admin-mobile-trigger {
+    display: inline-flex;
+  }
+
+  .admin-content {
+    padding: 1.15rem;
+  }
+
+  .admin-topbar {
+    padding: 0.75rem 1.1rem;
+  }
+}

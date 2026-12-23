@@ -1,0 +1,72 @@
+/* Responsive Grid & Mobile Breakpoints */
+
+@media (max-width: 1120px) {
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  :root {
+    --nav-height: 72px;
+  }
+
+  .wellness-intro-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .hide-tablet {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --section-pad: 3.25rem;
+  }
+
+  .wellness-stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wellness-stat-card {
+    min-height: 132px;
+  }
+
+  .wellness-offering-image {
+    height: 190px;
+  }
+
+  .grid-4,
+  .grid-3,
+  .grid-2 {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .btn {
+    padding: 0.78rem 1.35rem;
+    font-size: 0.86rem;
+  }
+
+  .editorial-rule {
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+  }
+
+  .page-hero {
+    padding: calc(var(--nav-height) + 2.5rem) 0 2.75rem;
+  }
+
+  .page-hero-overlay {
+    background: linear-gradient(180deg, rgba(250, 246, 236, 0.94) 0%, rgba(250, 246, 236, 0.86) 65%, rgba(250, 246, 236, 0.65) 100%) !important;
+  }
+}
