@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -26,6 +26,7 @@ import {
 import { ASSET_PATHS } from '../services/defaultData';
 import { useAuth } from '../context/AuthContext';
 import { useWebsite } from '../context/WebsiteContext';
+import SeoHead from '../components/SeoHead';
 import './admin.css';
 
 const ADMIN_LINKS = [
@@ -55,6 +56,15 @@ export default function AdminLayout() {
 
   const newEnquiryCount = enquiries.filter((e) => e.status === 'New').length;
 
+  useEffect(() => {
+    if (!sidebarOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sidebarOpen]);
+
   const handleLogout = () => {
     logout();
     navigate('/admin/login');
@@ -62,8 +72,14 @@ export default function AdminLayout() {
 
   return (
     <div className="admin-shell">
+      <SeoHead title="Admin CMS" description="Mahavir Clinic Admin Content Management Portal" noIndex />
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
       {sidebarOpen && (
         <div
+          aria-hidden="true"
           onClick={() => setSidebarOpen(false)}
           style={{
             position: 'fixed',
@@ -74,11 +90,13 @@ export default function AdminLayout() {
         />
       )}
 
-      <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
+      <aside id="admin-sidebar" className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="admin-sidebar-brand">
           <img
             src={ASSET_PATHS.logoImage}
             alt="Mahavir Clinic"
+            width="38"
+            height="38"
             style={{ height: '38px', width: 'auto' }}
           />
           <div style={{ flex: 1 }}>
@@ -94,9 +112,9 @@ export default function AdminLayout() {
             onClick={() => setSidebarOpen(false)}
             className="admin-mobile-trigger"
             aria-label="Close admin sidebar"
-            style={{ color: '#7A5408' }}
+            style={{ color: '#7A5408', minWidth: '40px', minHeight: '40px', alignItems: 'center', justifyContent: 'center' }}
           >
-            <X size={20} />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -108,10 +126,11 @@ export default function AdminLayout() {
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) => `admin-nav-link ${isActive ? 'active' : ''}`}
             >
-              <Icon size={16} style={{ flexShrink: 0 }} />
+              <Icon size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
               <span style={{ flex: 1 }}>{label}</span>
               {to === '/admin/enquiries' && newEnquiryCount > 0 && (
                 <span
+                  aria-label={`${newEnquiryCount} new enquiries`}
                   style={{
                     fontSize: '0.7rem',
                     padding: '0.1rem 0.45rem',
@@ -135,7 +154,7 @@ export default function AdminLayout() {
               className="admin-nav-link"
               style={{ color: '#7A5408', fontWeight: 600 }}
             >
-              <ExternalLink size={16} />
+              <ExternalLink size={16} aria-hidden="true" />
               <span>Website Preview</span>
             </Link>
             <button
@@ -144,7 +163,7 @@ export default function AdminLayout() {
               className="admin-nav-link"
               style={{ width: '100%', textAlign: 'left', color: '#9E2A1E', fontWeight: 600 }}
             >
-              <LogOut size={16} />
+              <LogOut size={16} aria-hidden="true" />
               <span>Logout</span>
             </button>
           </div>
@@ -159,12 +178,14 @@ export default function AdminLayout() {
               onClick={() => setSidebarOpen(true)}
               className="btn btn-outline-dark btn-sm admin-mobile-trigger"
               aria-label="Open admin sidebar"
+              aria-expanded={sidebarOpen}
+              aria-controls="admin-sidebar"
             >
-              <Menu size={18} />
+              <Menu size={18} aria-hidden="true" />
             </button>
             <div>
               <strong style={{ fontSize: '0.95rem' }}>Mahavir Clinic CMS</strong>
-              <span style={{ marginLeft: '0.6rem', fontSize: '0.75rem', color: '#726C5F' }}>
+              <span style={{ marginLeft: '0.6rem', fontSize: '0.75rem', color: '#5E503E' }}>
                 Signed in as {session?.username || 'admin'} (Demo Session)
               </span>
             </div>
@@ -175,7 +196,7 @@ export default function AdminLayout() {
               className="badge"
               style={{
                 background: storageStats.isNearLimit ? '#FDE8E6' : '#FAF8F2',
-                color: storageStats.isNearLimit ? '#B4382A' : '#5E584D',
+                color: storageStats.isNearLimit ? '#9A271B' : '#5E503E',
                 border: '1px solid rgba(17,17,17,0.12)',
               }}
             >
@@ -187,11 +208,11 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        <main className="admin-content">
+        <main id="main-content" tabIndex={-1} className="admin-content">
           {storageError && (
-            <div className="admin-toast" style={{ background: '#FDE8E6', borderColor: '#B4382A', color: '#7D2016' }}>
+            <div role="alert" className="admin-toast" style={{ background: '#FDE8E6', borderColor: '#B4382A', color: '#7D2016' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-                <AlertTriangle size={18} /> {storageError}
+                <AlertTriangle size={18} aria-hidden="true" /> {storageError}
               </span>
               <button type="button" onClick={clearStorageError} style={{ fontWeight: 700 }}>
                 Dismiss

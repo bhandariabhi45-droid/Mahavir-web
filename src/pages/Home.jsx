@@ -105,9 +105,41 @@ export default function Home() {
     },
   ].filter(Boolean);
 
+  const homeSchema = {
+    '@type': 'MedicalClinic',
+    name: settings?.clinicName || 'Mahavir Clinic',
+    description: settings?.seoDescription,
+    medicalSpecialty: 'Orthopedic',
+    ...(leadDoctor
+      ? {
+          founder: {
+            '@type': 'Physician',
+            name: leadDoctor.name,
+            medicalSpecialty: 'Orthopedic',
+          },
+        }
+      : {}),
+    department: branchesToShow.map((b) => ({
+      '@type': 'MedicalClinic',
+      name: `${settings?.clinicName || 'Mahavir Clinic'} — ${b.name}`,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: b.address,
+        addressLocality: b.area,
+        addressRegion: b.city,
+        addressCountry: 'IN',
+      },
+    })),
+  };
+
   return (
     <>
-      <SeoHead title="Home" description={settings?.seoDescription} />
+      <SeoHead
+        title="Home"
+        description={settings?.seoDescription}
+        canonicalPath="/"
+        schema={homeSchema}
+      />
 
       {/* 1. Luxury Cream & Gold Hero with Orthopaedic Background */}
       {visibility.hero !== false && <Hero />}
@@ -143,7 +175,7 @@ export default function Home() {
                       border: '1px solid rgba(212, 160, 23, 0.35)',
                       display: 'grid',
                       placeItems: 'center',
-                      color: '#8C6209',
+                      color: '#7A5408',
                       marginBottom: '1rem',
                     }}
                   >
@@ -194,7 +226,7 @@ export default function Home() {
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
                     <span className="badge badge-gold">{eyebrow}</span>
-                    <Icon size={18} color="#A87912" />
+                    <Icon size={18} color="#7A5408" aria-hidden="true" />
                   </div>
                   <h3 style={{ fontSize: '1.5rem', marginBottom: '0.55rem' }}>{title}</h3>
                   <p style={{ fontSize: '0.91rem', color: 'var(--text-secondary)', lineHeight: 1.65 }}>
@@ -207,7 +239,7 @@ export default function Home() {
                   className="btn btn-dark btn-sm"
                   style={{ alignSelf: 'flex-start' }}
                 >
-                  {cta} <ArrowRight size={14} />
+                  {cta} <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </motion.article>
             ))}
@@ -240,7 +272,7 @@ export default function Home() {
                 </p>
               </div>
               <Link to="/locations" className="btn btn-gold">
-                Location Finder &amp; Full Details <ArrowRight size={15} />
+                Location Finder &amp; Full Details <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
 
@@ -261,7 +293,7 @@ export default function Home() {
                 >
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem', marginBottom: '0.6rem', flexWrap: 'wrap' }}>
-                      <MapPin size={16} color="#A87912" />
+                      <MapPin size={16} color="#7A5408" aria-hidden="true" />
                       {branch.isActive ? (
                         <span className="badge badge-gold">Active</span>
                       ) : (
@@ -269,12 +301,12 @@ export default function Home() {
                       )}
                     </div>
                     <h3 style={{ fontSize: '1.35rem', marginBottom: '0.25rem' }}>{branch.name}</h3>
-                    <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
                       {branch.area}, {branch.city}
                     </p>
                   </div>
-                  <span style={{ fontSize: '0.84rem', fontWeight: 600, color: '#8C6209', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                    View Branch Page <ArrowRight size={14} />
+                  <span style={{ fontSize: '0.86rem', fontWeight: 600, color: '#7A5408', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                    View Branch Page <ArrowRight size={14} aria-hidden="true" />
                   </span>
                 </Link>
               ))}

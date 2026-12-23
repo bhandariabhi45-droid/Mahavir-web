@@ -1,5 +1,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import Breadcrumbs from './Breadcrumbs';
+import { sanitizeImageSrc } from '../services/security';
 
 export const PAGE_BANNERS = {
   about: '/assets/banners/about.webp',
@@ -15,7 +17,7 @@ export const PAGE_BANNERS = {
 };
 
 /**
- * Reusable Cream & Gold inner-page banner with a subtle animated topic image.
+ * Reusable Cream & Gold inner-page banner with optional breadcrumbs and reduced-motion-safe imagery.
  */
 export default function PageBanner({
   eyebrow,
@@ -24,41 +26,43 @@ export default function PageBanner({
   descriptionStyle,
   image,
   imagePosition = 'right center',
+  breadcrumbs,
   topContent,
   children,
   style,
 }) {
   const prefersReduced = useReducedMotion();
+  const safeImage = sanitizeImageSrc(image);
 
   return (
     <section className="page-hero" style={style}>
-      {image && (
+      {safeImage && (
         <>
           <motion.div
             aria-hidden="true"
-            initial={{ scale: 1.05, opacity: 0.7 }}
+            initial={{ scale: prefersReduced ? 1 : 1.03, opacity: 0.85 }}
             animate={
               prefersReduced
                 ? { scale: 1, opacity: 1 }
                 : {
-                    scale: [1.01, 1.045, 1.01],
-                    x: [0, -10, 0],
+                    scale: [1.01, 1.04, 1.01],
+                    x: [0, -8, 0],
                     opacity: 1,
                   }
             }
             transition={{
-              opacity: { duration: 0.7, ease: 'easeOut' },
+              opacity: { duration: 0.6, ease: 'easeOut' },
               scale: { duration: 15, repeat: Infinity, ease: 'easeInOut' },
               x: { duration: 15, repeat: Infinity, ease: 'easeInOut' },
             }}
             style={{
               position: 'absolute',
               inset: '-2%',
-              backgroundImage: `url("${image}")`,
+              backgroundImage: `url("${safeImage}")`,
               backgroundSize: 'cover',
               backgroundPosition: imagePosition,
               backgroundRepeat: 'no-repeat',
-              willChange: 'transform',
+              willChange: prefersReduced ? 'auto' : 'transform',
               zIndex: 0,
             }}
           />
@@ -79,6 +83,7 @@ export default function PageBanner({
       )}
 
       <div className="container">
+        {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
         {topContent}
         {eyebrow && <div className="eyebrow">{eyebrow}</div>}
         {title && <h1>{title}</h1>}

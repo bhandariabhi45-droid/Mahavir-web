@@ -14,11 +14,17 @@ export default function Programs() {
     formRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const breadcrumbs = [
+    { label: 'Home', to: '/' },
+    { label: 'Programs', to: '/programs' },
+  ];
+
   return (
     <>
       <SeoHead
         title="Wellness & Recovery Programs"
         description={ps.description || 'Structured recovery and consultation program templates at Mahavir Clinic.'}
+        breadcrumbs={breadcrumbs}
       />
 
       <PageBanner
@@ -26,16 +32,19 @@ export default function Programs() {
         title={ps.heading || 'Wellness & Recovery Programs'}
         description={ps.description}
         image={PAGE_BANNERS.programs}
+        breadcrumbs={breadcrumbs}
       />
 
       <section className="section section-ivory">
         <div className="container">
           <div className="notice-banner" style={{ marginBottom: '2rem' }}>
-            <Info size={18} color="#D4A017" style={{ flexShrink: 0, marginTop: '2px' }} />
+            <Info size={18} color="#7A5408" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
               <strong>Program Notice:</strong> Program outlines and optional pricing are configurable by clinic administration. Where no fee is listed, consultation charges and program fees are confirmed directly by the clinic following initial clinical evaluation.
             </div>
           </div>
+
+          <h2 className="sr-only">Available Care Programs</h2>
 
           {publishedPrograms.length === 0 ? (
             <div className="notice-banner">
@@ -63,37 +72,37 @@ export default function Programs() {
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.8rem' }}>
                         <span className="badge badge-gold">
-                          <Clock size={12} /> {prog.duration}
+                          <Clock size={12} aria-hidden="true" /> {prog.duration}
                         </span>
                         {prog.isDemoTemplate && <span className="badge badge-demo">Template</span>}
                       </div>
 
-                      <h2 style={{ fontSize: '1.65rem', marginBottom: '0.6rem' }}>{prog.name}</h2>
+                      <h3 style={{ fontSize: '1.65rem', marginBottom: '0.6rem' }}>{prog.name}</h3>
                       <p style={{ fontSize: '0.93rem', color: 'var(--text-secondary)', lineHeight: 1.65, marginBottom: '1.1rem' }}>
                         {prog.description}
                       </p>
 
-                      <strong style={{ display: 'block', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#A87912', marginBottom: '0.5rem' }}>
+                      <strong style={{ display: 'block', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#7A5408', marginBottom: '0.5rem' }}>
                         Included Consultation Steps
                       </strong>
                       <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', fontSize: '0.88rem', marginBottom: '1rem' }}>
                         {(prog.includedServices || []).map((svc, idx) => (
                           <li key={idx} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <CheckCircle2 size={15} color="#D4A017" style={{ flexShrink: 0 }} />
+                            <CheckCircle2 size={15} color="#7A5408" aria-hidden="true" style={{ flexShrink: 0 }} />
                             <span>{svc}</span>
                           </li>
                         ))}
                       </ul>
 
                       {branchNames.length > 0 && (
-                        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                           Branches: {branchNames.join(', ')}
                         </div>
                       )}
                     </div>
 
                     <div style={{ paddingTop: '1rem', borderTop: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
-                      <span style={{ fontWeight: 600, color: '#A87912', fontSize: '0.9rem' }}>
+                      <span style={{ fontWeight: 600, color: '#7A5408', fontSize: '0.92rem' }}>
                         {prog.price ? prog.price : 'Upon Consultation'}
                       </span>
                       <button

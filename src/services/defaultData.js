@@ -886,7 +886,7 @@ export const DEFAULT_FAQS = [
     id: 'faq-1',
     question: 'How can I book a consultation?',
     answer:
-      'You can submit an Appointment Enquiry directly through our website by choosing your preferred clinic branch and consultation date. Note that this frontend demo stores enquiries locally for preview and admin management.',
+      'You can submit an Appointment Enquiry through our website by choosing your preferred clinic branch and consultation date, or browse branch addresses and directions on the Locations and Contact pages.',
     isPublished: true,
     displayOrder: 1,
   },
@@ -894,7 +894,7 @@ export const DEFAULT_FAQS = [
     id: 'faq-2',
     question: 'Where are the four clinic branches located?',
     answer:
-      'Mahavir Clinic supports four centrally managed clinic branches through this unified website. Verified addresses, opening hours, and map directions for each branch are published under the Locations section as soon as confirmed by clinic administration.',
+      'Mahavir Clinic operates four branches: Lalbaug–Parel (Room No. 317, Narayan Udyog Bhavan, Dinshaw Petit Road, Lal Baug, Mumbai 400012), Byculla East (Peninsula Salsette 27, The New Great Eastern Mills, Dr. Babasaheb Ambedkar Road, Mumbai 400027), Umargam (Narayan Park, Solsumba, Gujarat 396170), and Seawoods (Navi Mumbai, Maharashtra).',
     isPublished: true,
     displayOrder: 2,
   },

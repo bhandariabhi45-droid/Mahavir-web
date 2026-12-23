@@ -21,6 +21,7 @@ import {
   Stethoscope,
   Zap,
 } from 'lucide-react';
+import { sanitizeImageSrc } from '../services/security';
 
 const ICON_MAP = {
   Activity,
@@ -52,11 +53,12 @@ const CATEGORY_ICON_DEFAULTS = {
 export function renderClinicalIcon(name, props = {}, category = '') {
   const resolvedName = name || CATEGORY_ICON_DEFAULTS[category] || 'Sparkles';
   const IconComp = ICON_MAP[resolvedName] || Sparkles;
-  return <IconComp {...props} />;
+  return <IconComp aria-hidden="true" {...props} />;
 }
 
 export default function ServiceCard({ service, index = 0, onEnquire, showReadMore = true, detailPath }) {
   const description = service.shortDescription || service.description || '';
+  const safeImage = sanitizeImageSrc(service.image);
 
   return (
     <motion.article
@@ -74,11 +76,11 @@ export default function ServiceCard({ service, index = 0, onEnquire, showReadMor
       }}
     >
       <div>
-        {service.image ? (
+        {safeImage ? (
           <div style={{ height: '185px', overflow: 'hidden', position: 'relative', background: '#F4ECDA' }}>
             <img
-              src={service.image}
-              alt={service.name}
+              src={safeImage}
+              alt={`${service.name} — ${service.category}`}
               loading="lazy"
               style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 450ms ease' }}
             />
@@ -88,7 +90,7 @@ export default function ServiceCard({ service, index = 0, onEnquire, showReadMor
                 position: 'absolute',
                 top: '0.85rem',
                 left: '0.85rem',
-                background: 'rgba(255, 253, 248, 0.94)',
+                background: 'rgba(255, 253, 248, 0.96)',
               }}
             >
               {service.category}
@@ -113,7 +115,7 @@ export default function ServiceCard({ service, index = 0, onEnquire, showReadMor
                 border: '1px solid rgba(212, 160, 23, 0.36)',
                 display: 'grid',
                 placeItems: 'center',
-                color: '#8C6209',
+                color: '#7A5408',
               }}
             >
               {renderClinicalIcon(service.icon, { size: 22 }, service.category)}
@@ -130,7 +132,7 @@ export default function ServiceCard({ service, index = 0, onEnquire, showReadMor
             {description}
           </p>
           {service.purpose && (
-            <p style={{ fontSize: '0.82rem', color: '#8C6209', marginTop: '0.65rem' }}>
+            <p style={{ fontSize: '0.84rem', color: '#7A5408', marginTop: '0.65rem' }}>
               <strong>Purpose:</strong> {service.purpose}
             </p>
           )}
@@ -155,12 +157,12 @@ export default function ServiceCard({ service, index = 0, onEnquire, showReadMor
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.4rem',
-              fontSize: '0.86rem',
+              fontSize: '0.88rem',
               fontWeight: 600,
-              color: '#8C6209',
+              color: '#7A5408',
             }}
           >
-            Read More <ArrowRight size={15} />
+            Read More <ArrowRight size={15} aria-hidden="true" />
           </Link>
         )}
 

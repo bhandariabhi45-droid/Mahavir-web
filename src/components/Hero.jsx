@@ -4,11 +4,12 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { ASSET_PATHS } from '../services/defaultData';
 import { useWebsite } from '../context/WebsiteContext';
+import { sanitizeImageSrc } from '../services/security';
 
 export default function Hero() {
   const { homepage } = useWebsite();
   const hero = homepage?.hero || {};
-  const bgImage = hero.image || ASSET_PATHS.orthoShowcase;
+  const bgImage = sanitizeImageSrc(hero.image || ASSET_PATHS.orthoShowcase);
   const prefersReduced = useReducedMotion();
 
   return (
@@ -30,19 +31,19 @@ export default function Hero() {
       {/* Animated Orthopaedic Background Image Layer */}
       <motion.div
         aria-hidden="true"
-        initial={{ scale: 1.06, opacity: 0.75 }}
+        initial={{ scale: prefersReduced ? 1 : 1.04, opacity: 0.9 }}
         animate={
           prefersReduced
             ? { scale: 1, opacity: 1 }
             : {
-                scale: [1.01, 1.055, 1.01],
-                x: [0, -14, 0],
-                y: [0, -8, 0],
+                scale: [1.01, 1.045, 1.01],
+                x: [0, -12, 0],
+                y: [0, -6, 0],
                 opacity: 1,
               }
         }
         transition={{
-          opacity: { duration: 0.9, ease: 'easeOut' },
+          opacity: { duration: 0.7, ease: 'easeOut' },
           scale: { duration: 14, repeat: Infinity, ease: 'easeInOut' },
           x: { duration: 14, repeat: Infinity, ease: 'easeInOut' },
           y: { duration: 10, repeat: Infinity, ease: 'easeInOut' },
@@ -51,11 +52,11 @@ export default function Hero() {
         style={{
           position: 'absolute',
           inset: '-2%',
-          backgroundImage: `url("${bgImage}")`,
+          backgroundImage: bgImage ? `url("${bgImage}")` : 'none',
           backgroundSize: 'cover',
           backgroundPosition: 'right center',
           backgroundRepeat: 'no-repeat',
-          willChange: 'transform',
+          willChange: prefersReduced ? 'auto' : 'transform',
           zIndex: 0,
         }}
       />
@@ -91,7 +92,7 @@ export default function Hero() {
           position: 'absolute',
           inset: 0,
           background:
-            'linear-gradient(90deg, rgba(250, 246, 236, 0.92) 0%, rgba(250, 246, 236, 0.78) 42%, rgba(250, 246, 236, 0.18) 70%, rgba(250, 246, 236, 0.02) 100%)',
+            'linear-gradient(90deg, rgba(250, 246, 236, 0.94) 0%, rgba(250, 246, 236, 0.82) 42%, rgba(250, 246, 236, 0.22) 70%, rgba(250, 246, 236, 0.04) 100%)',
           pointerEvents: 'none',
           zIndex: 0,
         }}
@@ -99,9 +100,9 @@ export default function Hero() {
 
       <div className="container" style={{ position: 'relative', zIndex: 1 }}>
         <motion.div
-          initial={{ opacity: 0, y: 22 }}
+          initial={prefersReduced ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           style={{
             maxWidth: '590px',
           }}
@@ -123,9 +124,9 @@ export default function Hero() {
             className="font-display"
             style={{
               fontSize: 'clamp(1.35rem, 2.2vw, 1.85rem)',
-              color: '#8C6209',
+              color: '#7A5408',
               marginBottom: '1rem',
-              fontWeight: 600,
+              fontWeight: 700,
             }}
           >
             {hero.subheading || 'Advanced Orthopaedic Care & Personalized Wellness.'}
@@ -153,21 +154,21 @@ export default function Hero() {
               gap: '0.8rem 1.2rem',
               padding: '0.9rem 1.3rem',
               borderRadius: '10px',
-              background: 'rgba(255, 253, 248, 0.92)',
+              background: 'rgba(255, 253, 248, 0.94)',
               backdropFilter: 'blur(8px)',
               border: '1px solid rgba(212, 160, 23, 0.45)',
               boxShadow: '0 6px 20px rgba(122, 84, 8, 0.08)',
               marginBottom: '1.9rem',
             }}
           >
-            <ShieldCheck size={20} color="#A87912" />
+            <ShieldCheck size={20} color="#7A5408" aria-hidden="true" />
             <div>
               <div style={{ fontWeight: 700, color: '#2B2216', fontSize: '1rem' }}>
                 {hero.doctorName || 'Dr. Ajay Rathod'}
               </div>
-              <div style={{ fontSize: '0.84rem', color: '#8C6209', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.84rem', color: '#7A5408', fontWeight: 600 }}>
                 {hero.doctorQualification || 'MBBS, MS – Orthopaedics'} &middot;{' '}
-                <span style={{ color: '#5A4C3A', fontWeight: 500 }}>
+                <span style={{ color: '#4A3D2C', fontWeight: 500 }}>
                   {hero.doctorRole || 'Orthopaedic Surgeon'}
                 </span>
               </div>
@@ -178,7 +179,7 @@ export default function Hero() {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
             <Link to="/services" className="btn btn-gold">
               {hero.secondaryButtonText || 'Explore Our Services'}
-              <ArrowRight size={16} />
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
         </motion.div>

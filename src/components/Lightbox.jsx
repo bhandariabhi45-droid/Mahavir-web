@@ -1,52 +1,58 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X, Image as ImageIcon } from 'lucide-react';
+import { useAccessibleDialog } from '../hooks/useAccessibleDialog';
+import { sanitizeImageSrc } from '../services/security';
 
 export default function Lightbox({ items, activeIndex, onClose, onNavigate }) {
   const item = activeIndex !== null && items[activeIndex] ? items[activeIndex] : null;
+  const handleClose = useCallback(() => onClose(), [onClose]);
+  const dialogRef = useAccessibleDialog(Boolean(item), handleClose);
 
   useEffect(() => {
-    if (!item) return;
+    if (!item || items.length <= 1) return undefined;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight' && items.length > 1) {
+      if (e.key === 'ArrowRight') {
         onNavigate((activeIndex + 1) % items.length);
       }
-      if (e.key === 'ArrowLeft' && items.length > 1) {
+      if (e.key === 'ArrowLeft') {
         onNavigate((activeIndex - 1 + items.length) % items.length);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [item, activeIndex, items.length, onClose, onNavigate]);
+  }, [item, activeIndex, items.length, onNavigate]);
+
+  const safeImage = item ? sanitizeImageSrc(item.imageUrl) : '';
 
   return (
     <AnimatePresence>
       {item && (
         <motion.div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-label={item.title || 'Gallery Preview'}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-            onClick={onClose}
-            style={{
-              position: 'fixed',
-              inset: 0,
-              zIndex: 99980,
-              background: 'rgba(43, 34, 22, 0.85)',
-              backdropFilter: 'blur(8px)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '1.5rem',
-            }}
-          >
+          onClick={handleClose}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 99980,
+            background: 'rgba(43, 34, 22, 0.85)',
+            backdropFilter: 'blur(8px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1.5rem',
+          }}
+        >
           <button
             type="button"
             aria-label="Close lightbox"
-            onClick={onClose}
+            onClick={handleClose}
             style={{
               position: 'absolute',
               top: '1.25rem',
@@ -61,7 +67,7 @@ export default function Lightbox({ items, activeIndex, onClose, onNavigate }) {
               placeItems: 'center',
             }}
           >
-            <X size={20} />
+            <X size={20} aria-hidden="true" />
           </button>
 
           {items.length > 1 && (
@@ -88,7 +94,7 @@ export default function Lightbox({ items, activeIndex, onClose, onNavigate }) {
                   placeItems: 'center',
                 }}
               >
-                <ChevronLeft size={22} />
+                <ChevronLeft size={22} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -112,7 +118,7 @@ export default function Lightbox({ items, activeIndex, onClose, onNavigate }) {
                   placeItems: 'center',
                 }}
               >
-                <ChevronRight size={22} />
+                <ChevronRight size={22} aria-hidden="true" />
               </button>
             </>
           )}
@@ -142,10 +148,10 @@ export default function Lightbox({ items, activeIndex, onClose, onNavigate }) {
                 overflow: 'hidden',
               }}
             >
-              {item.imageUrl ? (
+              {safeImage ? (
                 <img
-                  src={item.imageUrl}
-                  alt={item.title || item.caption}
+                  src={safeImage}
+                  alt={item.title || item.caption || 'Clinic gallery image'}
                   style={{
                     maxHeight: '72vh',
                     width: 'auto',
@@ -161,7 +167,7 @@ export default function Lightbox({ items, activeIndex, onClose, onNavigate }) {
                     color: '#5A4C3A',
                   }}
                 >
-                  <ImageIcon size={48} color="#A87912" style={{ margin: '0 auto 1rem' }} />
+                  <ImageIcon size={48} color="#7A5408" aria-hidden="true" style={{ margin: '0 auto 1rem' }} />
                   <p style={{ fontSize: '1.05rem', color: '#2B2216', fontWeight: 600, marginBottom: '0.4rem' }}>
                     {item.title}
                   </p>
@@ -186,14 +192,12 @@ export default function Lightbox({ items, activeIndex, onClose, onNavigate }) {
                 <span className="badge badge-gold" style={{ marginBottom: '0.45rem' }}>
                   {item.category}
                 </span>
-                <h3 style={{ color: '#2B2216', fontSize: '1.35rem' }}>{item.title}</h3>
+                <h2 style={{ color: '#2B2216', fontSize: '1.35rem' }}>{item.title}</h2>
                 {item.caption && (
-                  <p style={{ color: '#5A4C3A', fontSize: '0.9rem', marginTop: '0.25rem' }}>
-                    {item.caption}
-                  </p>
+                  <p style={{ color: '#5A4C3A', fontSize: '0.88rem', marginTop: '0.2rem' }}>{item.caption}</p>
                 )}
               </div>
-              <span style={{ color: '#8C6209', fontWeight: 600, fontSize: '0.85rem' }}>
+              <span style={{ color: '#7A5408', fontWeight: 600, fontSize: '0.85rem' }}>
                 {activeIndex + 1} / {items.length}
               </span>
             </div>

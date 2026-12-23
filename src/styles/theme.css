@@ -4,6 +4,7 @@
   --gold-secondary: #A87912;
   --gold-light: #F3D77A;
   --gold-deep: #7A5408;
+  --gold-ink: #7A5408;
   --gold-glow: rgba(212, 160, 23, 0.25);
   --gold-tint: rgba(212, 160, 23, 0.10);
 
@@ -17,7 +18,7 @@
   /* Typography Ink (Warm Espresso-Bronze, high contrast on cream) */
   --ink-primary: #2B2216;
   --ink-secondary: #5A4C3A;
-  --ink-muted: #7C6E5A;
+  --ink-muted: #5E503E;
 
   /* Compatibility Aliases */
   --black: #2B2216;
@@ -85,5 +86,6 @@ html[data-theme-mode="dark"] {
   --text-muted: #B6A88D;
   --text-on-dark: #FAF6EC;
   --text-muted-dark: #DED4BE;
+  --gold-ink: #F3D77A;
   --border-subtle: rgba(243, 215, 122, 0.22);
 }

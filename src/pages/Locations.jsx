@@ -1,24 +1,44 @@
-import React, { useRef, useState } from 'react';
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import SeoHead from '../components/SeoHead';
 import PageBanner, { PAGE_BANNERS } from '../components/PageBanner';
 import LocationCard from '../components/LocationCard';
 import LocationFinder from '../components/LocationFinder';
-import AppointmentForm from '../components/AppointmentForm';
 import { getBranchGridClass } from '../services/defaultData';
 import { useWebsite } from '../context/WebsiteContext';
 
 export default function Locations() {
   const { homepage, activeBranches, sortedBranches } = useWebsite();
+  const navigate = useNavigate();
   const ls = homepage?.locationsSection || {};
   const branches = activeBranches.length > 0 ? activeBranches : sortedBranches;
   const branchGridClass = getBranchGridClass(branches.length, 4);
 
-  const formRef = useRef(null);
-  const [selectedBranchId, setSelectedBranchId] = useState('');
-
   const handleBookBranch = (branch) => {
-    setSelectedBranchId(branch.id);
-    formRef.current?.scrollIntoView({ behavior: 'smooth' });
+    navigate('/contact#appointment', { state: { branchId: branch.id } });
+  };
+
+  const breadcrumbs = [
+    { label: 'Home', to: '/' },
+    { label: 'Clinic Locations', to: '/locations' },
+  ];
+  const locationsSchema = {
+    '@type': 'ItemList',
+    itemListElement: branches.map((b, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      item: {
+        '@type': 'MedicalClinic',
+        name: `Mahavir Clinic — ${b.name}`,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: b.address,
+          addressLocality: b.area,
+          addressRegion: b.city,
+          addressCountry: 'IN',
+        },
+      },
+    })),
   };
 
   return (
@@ -26,6 +46,8 @@ export default function Locations() {
       <SeoHead
         title="Clinic Locations"
         description="Find all active Mahavir Clinic branches, available doctors, branch-specific orthopaedic services, and interactive directions."
+        breadcrumbs={breadcrumbs}
+        schema={locationsSchema}
       />
 
       <PageBanner
@@ -33,6 +55,7 @@ export default function Locations() {
         title={ls.heading || 'Our Clinic Locations'}
         description={ls.subtitle || 'Four locations. One commitment to your health.'}
         image={PAGE_BANNERS.locations}
+        breadcrumbs={breadcrumbs}
       />
 
       <section className="section section-ivory">
@@ -63,18 +86,6 @@ export default function Locations() {
             </p>
           </div>
           <LocationFinder onBookBranch={handleBookBranch} />
-        </div>
-      </section>
-
-      <section ref={formRef} className="section section-dark">
-        <div className="container" style={{ maxWidth: '880px' }}>
-          <div className="section-header centered">
-            <div className="eyebrow">Branch Appointment</div>
-            <h2 className="section-title">
-              Book at Your Preferred Location
-            </h2>
-          </div>
-          <AppointmentForm dark defaultBranchId={selectedBranchId} />
         </div>
       </section>
     </>

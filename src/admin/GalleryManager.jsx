@@ -144,7 +144,7 @@ export default function GalleryManager() {
                     {item.imageUrl ? (
                       <img src={item.imageUrl} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     ) : (
-                      <ImageIcon size={32} color="#D4A017" />
+                      <ImageIcon size={32} color="#7A5408" aria-hidden="true" />
                     )}
                   </div>
                   <div style={{ padding: '1rem' }}>
@@ -163,14 +163,20 @@ export default function GalleryManager() {
                       </button>
                     </div>
                     <strong style={{ display: 'block', marginBottom: '0.2rem' }}>{item.title}</strong>
-                    <p style={{ fontSize: '0.82rem', color: '#6B6558' }}>{item.caption}</p>
-                    {branch && <div style={{ fontSize: '0.75rem', color: '#A87912', marginTop: '0.35rem' }}>{branch.name}</div>}
+                    <p style={{ fontSize: '0.82rem', color: '#5E503E' }}>{item.caption}</p>
+                    {branch && <div style={{ fontSize: '0.75rem', color: '#7A5408', fontWeight: 600, marginTop: '0.35rem' }}>{branch.name}</div>}
                   </div>
                 </div>
                 <div style={{ padding: '0.75rem 1rem', borderTop: '1px solid rgba(17,17,17,0.08)', display: 'flex', justifyContent: 'space-between' }}>
                   <button type="button" onClick={() => setEditing(structuredClone(item))} className="btn btn-outline-dark btn-sm">Edit</button>
-                  <button type="button" onClick={() => handleDelete(item.id)} className="btn btn-outline-dark btn-sm" style={{ color: '#B4382A' }}>
-                    <Trash2 size={13} />
+                  <button
+                    type="button"
+                    aria-label={`Delete gallery item ${item.title}`}
+                    onClick={() => handleDelete(item.id)}
+                    className="btn btn-outline-dark btn-sm"
+                    style={{ color: '#9A271B' }}
+                  >
+                    <Trash2 size={13} aria-hidden="true" />
                   </button>
                 </div>
               </div>

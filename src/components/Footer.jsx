@@ -3,10 +3,13 @@ import { Link } from 'react-router-dom';
 import { MapPin, Phone, Mail, Shield } from 'lucide-react';
 import { ASSET_PATHS } from '../services/defaultData';
 import { useWebsite } from '../context/WebsiteContext';
+import { sanitizeSafeUrl } from '../services/security';
 
 export default function Footer() {
   const { footer, settings, activeBranches, sortedBranches } = useWebsite();
   const branchesToDisplay = activeBranches.length > 0 ? activeBranches : sortedBranches;
+  const safePhoneHref = sanitizeSafeUrl(`tel:${settings?.primaryPhone || ''}`, { allowRelative: false, allowTelMail: true });
+  const safeEmailHref = sanitizeSafeUrl(`mailto:${settings?.primaryEmail || ''}`, { allowRelative: false, allowTelMail: true });
 
   return (
     <footer
@@ -33,59 +36,65 @@ export default function Footer() {
               <img
                 src={ASSET_PATHS.logoImage}
                 alt={settings?.clinicName || 'Mahavir Clinic'}
+                width="48"
+                height="48"
+                loading="lazy"
                 style={{ height: '48px', width: 'auto', objectFit: 'contain' }}
               />
               <div>
                 <div className="font-display" style={{ fontSize: '1.2rem', fontWeight: 700, color: '#7A5408' }}>
                   {settings?.clinicName || 'MAHAVIR CLINIC'}
                 </div>
-                <div style={{ fontSize: '0.72rem', color: '#5A4C3A' }}>
+                <div style={{ fontSize: '0.78rem', color: '#4A3D2C' }}>
                   Orthopaedics &amp; Personalized Wellness
                 </div>
               </div>
             </Link>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', color: '#4A3D2C' }}>
-              {settings?.primaryPhone && (
-                <a href={`tel:${settings.primaryPhone}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                  <Phone size={13} color="#A87912" /> {settings.primaryPhone}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.86rem', color: '#4A3D2C' }}>
+              {safePhoneHref && (
+                <a href={safePhoneHref} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <Phone size={13} color="#7A5408" aria-hidden="true" /> {settings.primaryPhone}
                 </a>
               )}
-              {settings?.primaryEmail && (
-                <a href={`mailto:${settings.primaryEmail}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                  <Mail size={13} color="#A87912" /> {settings.primaryEmail}
+              {safeEmailHref && (
+                <a href={safeEmailHref} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <Mail size={13} color="#7A5408" aria-hidden="true" /> {settings.primaryEmail}
                 </a>
               )}
             </div>
           </div>
 
           {/* Main Links */}
-          <div>
-            <h4 style={{ color: '#7A5408', fontSize: '1.05rem', marginBottom: '0.65rem' }}>Quick Links</h4>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.4rem 0.9rem', fontSize: '0.86rem' }}>
-              {(footer?.quickLinks || []).map((link, idx) => (
-                <Link key={idx} to={link.path} style={{ color: '#4A3D2C' }}>
-                  {link.label}
-                </Link>
-              ))}
-              <Link to="/orthopaedics" style={{ color: '#4A3D2C' }}>Orthopaedics</Link>
-              <Link to="/wellness" style={{ color: '#4A3D2C' }}>IV &amp; Wellness</Link>
+          <nav aria-label="Footer navigation">
+            <h2 style={{ color: '#7A5408', fontSize: '1.08rem', marginBottom: '0.65rem' }}>Quick Links</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.45rem 0.9rem', fontSize: '0.88rem' }}>
+              {(footer?.quickLinks || []).map((link, idx) => {
+                const safePath = sanitizeSafeUrl(link.path) || '/';
+                return (
+                  <Link key={idx} to={safePath} style={{ color: '#3F3323', padding: '0.15rem 0' }}>
+                    {link.label}
+                  </Link>
+                );
+              })}
+              <Link to="/orthopaedics" style={{ color: '#3F3323', padding: '0.15rem 0' }}>Orthopaedics</Link>
+              <Link to="/wellness" style={{ color: '#3F3323', padding: '0.15rem 0' }}>IV &amp; Wellness</Link>
               <Link
                 to="/admin/login"
-                style={{ color: '#8C6209', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
+                style={{ color: '#7A5408', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.3rem', padding: '0.15rem 0' }}
               >
-                <Shield size={12} /> Admin Portal
+                <Shield size={12} aria-hidden="true" /> Admin Portal
               </Link>
             </div>
-          </div>
+          </nav>
 
           {/* 4 Clinic Branches (Compact) */}
           {footer?.showBranchesInFooter !== false && (
             <div>
-              <h4 style={{ color: '#7A5408', fontSize: '1.05rem', marginBottom: '0.65rem' }}>
+              <h2 style={{ color: '#7A5408', fontSize: '1.08rem', marginBottom: '0.65rem' }}>
                 Clinic Branches ({branchesToDisplay.length})
-              </h4>
-              <div style={{ display: 'grid', gridTemplateColumns: branchesToDisplay.length === 1 ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))', gap: '0.45rem', fontSize: '0.82rem' }}>
+              </h2>
+              <div style={{ display: 'grid', gridTemplateColumns: branchesToDisplay.length === 1 ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))', gap: '0.45rem', fontSize: '0.84rem' }}>
                 {branchesToDisplay.map((branch) => (
                   <Link
                     key={branch.id}
@@ -94,15 +103,15 @@ export default function Footer() {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '0.35rem',
-                      padding: '0.38rem 0.6rem',
+                      padding: '0.42rem 0.65rem',
                       borderRadius: '6px',
-                      background: 'rgba(255, 253, 248, 0.72)',
-                      border: '1px solid rgba(168, 121, 18, 0.22)',
+                      background: 'rgba(255, 253, 248, 0.85)',
+                      border: '1px solid rgba(168, 121, 18, 0.28)',
                       color: '#2B2216',
                       fontWeight: 500,
                     }}
                   >
-                    <MapPin size={12} color="#A87912" style={{ flexShrink: 0 }} />
+                    <MapPin size={12} color="#7A5408" aria-hidden="true" style={{ flexShrink: 0 }} />
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {branch.name}
                     </span>
@@ -122,8 +131,8 @@ export default function Footer() {
             justifyContent: 'space-between',
             gap: '0.75rem',
             paddingTop: '1rem',
-            fontSize: '0.8rem',
-            color: '#5A4C3A',
+            fontSize: '0.84rem',
+            color: '#4A3D2C',
           }}
         >
           <span>
@@ -132,8 +141,8 @@ export default function Footer() {
               .trim()}
           </span>
           <div style={{ display: 'flex', gap: '1.15rem', flexWrap: 'wrap' }}>
-            <Link to="/privacy-policy" style={{ color: '#4A3D2C', fontWeight: 500 }}>Privacy Policy</Link>
-            <Link to="/terms" style={{ color: '#4A3D2C', fontWeight: 500 }}>Terms &amp; Conditions</Link>
+            <Link to="/privacy-policy" style={{ color: '#3F3323', fontWeight: 500 }}>Privacy Policy</Link>
+            <Link to="/terms" style={{ color: '#3F3323', fontWeight: 500 }}>Terms &amp; Conditions</Link>
           </div>
         </div>
       </div>

@@ -16,6 +16,7 @@ import PageBanner, { PAGE_BANNERS } from '../components/PageBanner';
 import ServiceCard from '../components/ServiceCard';
 import AppointmentForm from '../components/AppointmentForm';
 import { useWebsite } from '../context/WebsiteContext';
+import { sanitizeImageSrc } from '../services/security';
 
 export default function Wellness() {
   const { homepage, wellness, publishedWellness } = useWebsite();
@@ -26,11 +27,17 @@ export default function Wellness() {
     formRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const breadcrumbs = [
+    { label: 'Home', to: '/' },
+    { label: 'IV & Wellness', to: '/wellness' },
+  ];
+
   return (
     <>
       <SeoHead
         title="IV & Wellness"
         description={ws.description || 'Explore personalized wellness, preventive health and medically supervised care.'}
+        breadcrumbs={breadcrumbs}
       />
 
       <PageBanner
@@ -41,6 +48,7 @@ export default function Wellness() {
           'Preventive care, recovery support and lifestyle guidance shaped around your health profile—not trends or generic protocols.'
         }
         image={PAGE_BANNERS.wellness}
+        breadcrumbs={breadcrumbs}
       />
 
       <section className="wellness-intro-section section">
@@ -75,7 +83,7 @@ export default function Wellness() {
                   transition={{ duration: 0.45, delay: idx * 0.07 }}
                   className="wellness-stat-card"
                 >
-                  <item.icon size={22} />
+                  <item.icon size={22} aria-hidden="true" />
                   <span>{item.value}</span>
                   <strong>{item.label}</strong>
                 </motion.div>
@@ -91,6 +99,7 @@ export default function Wellness() {
             <span>Clinical Wellness Standard</span>
             <span>Physician-Guided</span>
           </div>
+          <h2 className="sr-only">Clinical Wellness Pillars &amp; Offerings</h2>
 
           <div className="grid-3" style={{ marginBottom: '2.5rem' }}>
             {[
@@ -115,7 +124,7 @@ export default function Wellness() {
                 transition={{ duration: 0.45, delay: i * 0.06 }}
                 className="luxury-card wellness-principle-card"
               >
-                <ShieldCheck size={23} color="#D4A017" />
+                <ShieldCheck size={23} color="#7A5408" aria-hidden="true" />
                 <h3>{pillar.title}</h3>
                 <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', lineHeight: 1.65 }}>{pillar.desc}</p>
               </motion.div>
@@ -147,64 +156,67 @@ export default function Wellness() {
           ) : (
             <div>
               <div className="wellness-review-banner" style={{ marginBottom: '2rem' }}>
-                <Info size={18} color="#D4A017" style={{ flexShrink: 0, marginTop: '2px' }} />
+                <Info size={18} color="#7A5408" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <div>
                   <strong>Pending clinic verification.</strong> The {wellness.length} categories below
                   are proposed templates, not confirmed treatments. They remain unpublished until
                   reviewed and approved by Mahavir Clinic leadership.{' '}
-                  <Link to="/admin/wellness" style={{ textDecoration: 'underline', fontWeight: 600, color: '#A87912' }}>
+                  <Link to="/admin/wellness" style={{ textDecoration: 'underline', fontWeight: 600, color: '#7A5408' }}>
                     Admin &rarr; IV &amp; Wellness
                   </Link>.
                 </div>
               </div>
 
               <div className="grid-2" style={{ gap: '1.35rem' }}>
-                {wellness.map((item) => (
-                  <motion.article
-                    key={item.id}
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: 0.42 }}
-                    className="wellness-offering-card"
-                  >
-                    <div className="wellness-offering-content">
-                      {item.image && (
-                        <div className="wellness-offering-image">
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                            loading="lazy"
-                          />
-                          <span className="badge badge-demo">Proposed</span>
-                        </div>
-                      )}
-                      <div className="wellness-offering-body">
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.65rem', flexWrap: 'wrap' }}>
-                        <span className="badge badge-neutral">{item.category}</span>
-                        </div>
-                        <h3>{item.name}</h3>
-                        <p>{item.description}</p>
-                        <div className="wellness-offering-detail">
-                          <HeartPulse size={16} />
-                          <span><strong>Proposed purpose</strong><br />{item.purpose}</span>
-                        </div>
-                        <div className="wellness-offering-detail muted">
-                          <CheckCircle2 size={16} />
-                          <span><strong>Consultation scope</strong><br />{item.consultationInfo}</span>
+                {wellness.map((item) => {
+                  const safeImg = sanitizeImageSrc(item.image);
+                  return (
+                    <motion.article
+                      key={item.id}
+                      initial={{ opacity: 0, y: 16 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{ duration: 0.42 }}
+                      className="wellness-offering-card"
+                    >
+                      <div className="wellness-offering-content">
+                        {safeImg && (
+                          <div className="wellness-offering-image">
+                            <img
+                              src={safeImg}
+                              alt={`${item.name} proposed wellness template`}
+                              loading="lazy"
+                            />
+                            <span className="badge badge-demo">Proposed</span>
+                          </div>
+                        )}
+                        <div className="wellness-offering-body">
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.65rem', flexWrap: 'wrap' }}>
+                            <span className="badge badge-neutral">{item.category}</span>
+                          </div>
+                          <h3>{item.name}</h3>
+                          <p>{item.description}</p>
+                          <div className="wellness-offering-detail">
+                            <HeartPulse size={16} aria-hidden="true" />
+                            <span><strong>Proposed purpose</strong><br />{item.purpose}</span>
+                          </div>
+                          <div className="wellness-offering-detail muted">
+                            <CheckCircle2 size={16} aria-hidden="true" />
+                            <span><strong>Consultation scope</strong><br />{item.consultationInfo}</span>
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <button
-                      type="button"
-                      onClick={() => scrollToForm('General Wellness Consultation Enquiry')}
-                      className="btn btn-outline-dark btn-sm"
-                    >
-                      Register consultation interest <ArrowRight size={14} />
-                    </button>
-                  </motion.article>
-                ))}
+                      <button
+                        type="button"
+                        onClick={() => scrollToForm('General Wellness Consultation Enquiry')}
+                        className="btn btn-outline-dark btn-sm"
+                      >
+                        Register consultation interest <ArrowRight size={14} aria-hidden="true" />
+                      </button>
+                    </motion.article>
+                  );
+                })}
               </div>
             </div>
           )}

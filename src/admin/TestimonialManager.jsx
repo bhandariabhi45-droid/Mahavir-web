@@ -77,13 +77,13 @@ export default function TestimonialManager() {
       </div>
 
       <div className="notice-banner" style={{ marginBottom: '1.25rem' }}>
-        <AlertTriangle size={18} color="#A87912" style={{ flexShrink: 0, marginTop: '2px' }} />
+        <AlertTriangle size={18} color="#7A5408" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }} />
         <div>
           <strong>Authenticity Policy:</strong> Never publish fabricated patient reviews as genuine testimonials. Only verify and publish authentic, patient-consented feedback.
         </div>
       </div>
 
-      {msg && <div className="admin-toast">{msg}</div>}
+      {msg && <div role="status" className="admin-toast">{msg}</div>}
 
       {editing ? (
         <form onSubmit={handleSave} className="admin-card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -174,7 +174,7 @@ export default function TestimonialManager() {
                     <td style={{ maxWidth: '400px' }}>{t.review}</td>
                     <td>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                        <Star size={14} fill="#D4A017" color="#D4A017" /> {t.rating}
+                        <Star size={14} fill="#D4A017" color="#7A5408" aria-hidden="true" /> {t.rating}
                       </span>
                     </td>
                     <td>
@@ -186,8 +186,16 @@ export default function TestimonialManager() {
                     </td>
                     <td>
                       <div style={{ display: 'flex', gap: '0.4rem' }}>
-                        <button type="button" onClick={() => setEditing(structuredClone(t))} className="btn btn-outline-dark btn-sm"><Edit3 size={13} /> Edit</button>
-                        <button type="button" onClick={() => handleDelete(t.id)} className="btn btn-outline-dark btn-sm" style={{ color: '#B4382A' }}><Trash2 size={13} /></button>
+                        <button type="button" onClick={() => setEditing(structuredClone(t))} className="btn btn-outline-dark btn-sm"><Edit3 size={13} aria-hidden="true" /> Edit</button>
+                        <button
+                          type="button"
+                          aria-label={`Delete testimonial from ${t.patientName}`}
+                          onClick={() => handleDelete(t.id)}
+                          className="btn btn-outline-dark btn-sm"
+                          style={{ color: '#9A271B' }}
+                        >
+                          <Trash2 size={13} aria-hidden="true" />
+                        </button>
                       </div>
                     </td>
                   </tr>

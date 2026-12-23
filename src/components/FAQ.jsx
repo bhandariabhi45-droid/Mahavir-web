@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { useWebsite } from '../context/WebsiteContext';
 
 export default function FAQ({ items }) {
   const { publishedFaqs } = useWebsite();
+  const prefersReducedMotion = useReducedMotion();
   const list = items || publishedFaqs;
   const [openId, setOpenId] = useState(list[0]?.id || null);
 
@@ -20,6 +21,8 @@ export default function FAQ({ items }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
       {list.map((faq) => {
         const isOpen = openId === faq.id;
+        const btnId = `faq-btn-${faq.id}`;
+        const panelId = `faq-panel-${faq.id}`;
         return (
           <div
             key={faq.id}
@@ -32,8 +35,10 @@ export default function FAQ({ items }) {
             }}
           >
             <button
+              id={btnId}
               type="button"
               aria-expanded={isOpen}
+              aria-controls={panelId}
               onClick={() => setOpenId(isOpen ? null : faq.id)}
               style={{
                 width: '100%',
@@ -52,8 +57,9 @@ export default function FAQ({ items }) {
                 {faq.question}
               </span>
               <motion.span
+                aria-hidden="true"
                 animate={{ rotate: isOpen ? 180 : 0 }}
-                transition={{ duration: 0.24 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.24 }}
                 style={{
                   width: '32px',
                   height: '32px',
@@ -65,17 +71,20 @@ export default function FAQ({ items }) {
                   flexShrink: 0,
                 }}
               >
-                <ChevronDown size={17} />
+                <ChevronDown size={17} aria-hidden="true" />
               </motion.span>
             </button>
 
             <AnimatePresence initial={false}>
               {isOpen && (
                 <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={btnId}
+                  initial={prefersReducedMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
+                  animate={prefersReducedMotion ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
+                  exit={prefersReducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
                   style={{ overflow: 'hidden' }}
                 >
                   <div

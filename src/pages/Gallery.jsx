@@ -4,6 +4,7 @@ import SeoHead from '../components/SeoHead';
 import PageBanner, { PAGE_BANNERS } from '../components/PageBanner';
 import Lightbox from '../components/Lightbox';
 import { useWebsite } from '../context/WebsiteContext';
+import { sanitizeImageSrc } from '../services/security';
 
 const CATEGORIES = [
   'All',
@@ -31,11 +32,17 @@ export default function Gallery() {
     });
   }, [gallery, category, branchFilter]);
 
+  const breadcrumbs = [
+    { label: 'Home', to: '/' },
+    { label: 'Gallery', to: '/gallery' },
+  ];
+
   return (
     <>
       <SeoHead
         title="Gallery"
         description="Explore Mahavir Clinic photography across doctor portraits, clinic interiors, medical facilities, and clinic branches."
+        breadcrumbs={breadcrumbs}
       />
 
       <PageBanner
@@ -43,6 +50,7 @@ export default function Gallery() {
         title={<>Clinic &amp; Brand Gallery</>}
         description="Filter clinic visuals by category or branch. Click any image card for full-screen lightbox preview."
         image={PAGE_BANNERS.gallery}
+        breadcrumbs={breadcrumbs}
       />
 
       <section className="section section-ivory">
@@ -63,6 +71,7 @@ export default function Gallery() {
                   key={cat}
                   type="button"
                   onClick={() => setCategory(cat)}
+                  aria-pressed={category === cat}
                   className={category === cat ? 'btn btn-gold btn-sm' : 'btn btn-outline-dark btn-sm'}
                 >
                   {cat}
@@ -94,10 +103,12 @@ export default function Gallery() {
             <div className="grid-3">
               {items.map((item, idx) => {
                 const branch = branches.find((b) => b.id === item.branchId);
+                const safeImg = sanitizeImageSrc(item.imageUrl);
                 return (
                   <button
                     key={item.id}
                     type="button"
+                    aria-label={`Open ${item.title} in gallery preview`}
                     onClick={() => setLightboxIndex(idx)}
                     className="luxury-card"
                     style={{ textAlign: 'left', overflow: 'hidden', padding: 0 }}
@@ -112,22 +123,22 @@ export default function Gallery() {
                         justifyContent: 'center',
                       }}
                     >
-                      {item.imageUrl ? (
+                      {safeImg ? (
                         <img
-                          src={item.imageUrl}
+                          src={safeImg}
                           alt={item.title}
                           loading="lazy"
                           style={{
                             width: '100%',
                             height: '100%',
-                            objectFit: item.imageUrl.includes('Lotus') ? 'contain' : 'cover',
-                            padding: item.imageUrl.includes('Lotus') ? '1.5rem' : 0,
+                            objectFit: safeImg.includes('Lotus') ? 'contain' : 'cover',
+                            padding: safeImg.includes('Lotus') ? '1.5rem' : 0,
                           }}
                         />
                       ) : (
                         <div style={{ textAlign: 'center', padding: '1.5rem', color: '#5A4C3A' }}>
-                          <ImageIcon size={34} color="#A87912" style={{ margin: '0 auto 0.5rem' }} />
-                          <div style={{ fontSize: '0.84rem', color: '#8C6209', fontWeight: 600 }}>Placeholder Slot</div>
+                          <ImageIcon size={34} color="#7A5408" aria-hidden="true" style={{ margin: '0 auto 0.5rem' }} />
+                          <div style={{ fontSize: '0.84rem', color: '#7A5408', fontWeight: 600 }}>Placeholder Slot</div>
                         </div>
                       )}
                       <span
@@ -136,7 +147,7 @@ export default function Gallery() {
                           position: 'absolute',
                           top: '0.85rem',
                           left: '0.85rem',
-                          background: 'rgba(255, 253, 248, 0.94)',
+                          background: 'rgba(255, 253, 248, 0.96)',
                           color: '#7A5408',
                           border: '1px solid rgba(212,160,23,0.45)',
                         }}
@@ -144,6 +155,7 @@ export default function Gallery() {
                         {item.category}
                       </span>
                       <span
+                        aria-hidden="true"
                         style={{
                           position: 'absolute',
                           bottom: '0.85rem',
@@ -151,7 +163,7 @@ export default function Gallery() {
                           width: '36px',
                           height: '36px',
                           borderRadius: '50%',
-                          background: 'rgba(255, 253, 248, 0.94)',
+                          background: 'rgba(255, 253, 248, 0.96)',
                           color: '#7A5408',
                           border: '1px solid rgba(212,160,23,0.45)',
                           display: 'grid',
@@ -163,9 +175,9 @@ export default function Gallery() {
                     </div>
                     <div style={{ padding: '1.1rem 1.3rem' }}>
                       <strong style={{ display: 'block', fontSize: '1.08rem', marginBottom: '0.2rem' }}>{item.title}</strong>
-                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>{item.caption}</p>
+                      <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>{item.caption}</p>
                       {branch && (
-                        <span style={{ fontSize: '0.76rem', color: '#A87912', fontWeight: 600 }}>
+                        <span style={{ fontSize: '0.8rem', color: '#7A5408', fontWeight: 600 }}>
                           {branch.name}
                         </span>
                       )}

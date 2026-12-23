@@ -1,0 +1,1 @@
+import{j as s}from"./vendor-motion-BsTs4SnD.js";import{d as e}from"./vendor-react-DYwA70jD.js";import{u as a}from"./index-B6uLTmL3.js";import"./vendor-icons-B6K3ueqp.js";function c(){var o;const{publishedDoctors:t}=a(),r=((o=t[0])==null?void 0:o.slug)||"dr-ajay-rathod";return s.jsx(e,{to:`/doctors/${r}`,replace:!0})}export{c as default};

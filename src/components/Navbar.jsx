@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Calendar, Menu, Phone, X, MapPin, Shield } from 'lucide-react';
 import { ASSET_PATHS } from '../services/defaultData';
 import { useWebsite } from '../context/WebsiteContext';
+import { useAccessibleDialog } from '../hooks/useAccessibleDialog';
+import { sanitizeSafeUrl } from '../services/security';
 
 export default function Navbar() {
   const { navigation, settings, activeBranches, sortedBranches } = useWebsite();
@@ -12,6 +14,11 @@ export default function Navbar() {
   const [callModalOpen, setCallModalOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
+  const closeCallModal = useCallback(() => setCallModalOpen(false), []);
+  const mobileDrawerRef = useAccessibleDialog(mobileOpen, closeMobile);
+  const callDialogRef = useAccessibleDialog(callModalOpen, closeCallModal);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -86,6 +93,8 @@ export default function Navbar() {
             <img
               src={ASSET_PATHS.logoImage}
               alt="Mahavir Clinic Golden Lotus Emblem"
+              width="42"
+              height="42"
               style={{
                 height: '42px',
                 width: 'auto',
@@ -100,7 +109,7 @@ export default function Navbar() {
                   fontSize: '1.05rem',
                   fontWeight: 700,
                   letterSpacing: '0.08em',
-                  color: '#8C6209',
+                  color: '#7A5408',
                   whiteSpace: 'nowrap',
                 }}
               >
@@ -108,10 +117,10 @@ export default function Navbar() {
               </span>
               <span
                 style={{
-                  fontSize: '0.55rem',
-                  letterSpacing: '0.14em',
+                  fontSize: '0.62rem',
+                  letterSpacing: '0.12em',
                   textTransform: 'uppercase',
-                  color: '#5A4C3A',
+                  color: '#4A3D2C',
                   whiteSpace: 'nowrap',
                 }}
               >
@@ -130,25 +139,28 @@ export default function Navbar() {
               gap: 'clamp(0.55rem, 0.92vw, 1.05rem)',
             }}
           >
-            {visibleItems.map((item) => (
-              <NavLink
-                key={item.id}
-                to={item.path}
-                end={item.path === '/'}
-                style={({ isActive }) => ({
-                  fontSize: '0.8rem',
-                  fontWeight: isActive ? 700 : 500,
-                  letterSpacing: '0.02em',
-                  color: isActive ? '#8C6209' : '#2B2216',
-                  borderBottom: isActive ? '2px solid #D4A017' : '2px solid transparent',
-                  padding: '0.25rem 0',
-                  transition: 'color 200ms ease, border-color 200ms ease',
-                  whiteSpace: 'nowrap',
-                })}
-              >
-                {item.label}
-              </NavLink>
-            ))}
+            {visibleItems.map((item) => {
+              const safePath = sanitizeSafeUrl(item.path) || '/';
+              return (
+                <NavLink
+                  key={item.id}
+                  to={safePath}
+                  end={safePath === '/'}
+                  style={({ isActive }) => ({
+                    fontSize: '0.82rem',
+                    fontWeight: isActive ? 700 : 500,
+                    letterSpacing: '0.02em',
+                    color: isActive ? '#7A5408' : '#2B2216',
+                    borderBottom: isActive ? '2px solid #7A5408' : '2px solid transparent',
+                    padding: '0.35rem 0',
+                    transition: 'color 200ms ease, border-color 200ms ease',
+                    whiteSpace: 'nowrap',
+                  })}
+                >
+                  {item.label}
+                </NavLink>
+              );
+            })}
           </nav>
 
           {/* Right: Action Buttons */}
@@ -158,9 +170,9 @@ export default function Navbar() {
                 type="button"
                 onClick={() => setCallModalOpen(true)}
                 className="btn btn-outline-gold btn-sm nav-cta-btn"
-                style={{ padding: '0.5rem 0.85rem', fontSize: '0.78rem' }}
+                style={{ padding: '0.5rem 0.85rem', fontSize: '0.8rem' }}
               >
-                <Phone size={13} />
+                <Phone size={13} aria-hidden="true" />
                 <span>{navigation?.callButtonLabel || 'Call Now'}</span>
               </button>
             )}
@@ -168,9 +180,9 @@ export default function Navbar() {
               type="button"
               onClick={handleBookClick}
               className="btn btn-gold btn-sm nav-cta-btn"
-              style={{ padding: '0.5rem 0.95rem', fontSize: '0.78rem' }}
+              style={{ padding: '0.5rem 0.95rem', fontSize: '0.8rem' }}
             >
-              <Calendar size={13} />
+              <Calendar size={13} aria-hidden="true" />
               <span>{navigation?.bookButtonLabel || 'Book Appointment'}</span>
             </button>
 
@@ -178,11 +190,12 @@ export default function Navbar() {
               type="button"
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-drawer"
               onClick={() => setMobileOpen((prev) => !prev)}
               className="mobile-menu-toggle"
               style={{
-                width: '42px',
-                height: '42px',
+                width: '44px',
+                height: '44px',
                 borderRadius: '8px',
                 border: '1px solid rgba(168, 121, 18, 0.45)',
                 color: '#7A5408',
@@ -191,7 +204,7 @@ export default function Navbar() {
                 placeItems: 'center',
               }}
             >
-              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+              {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             </button>
           </div>
         </div>
@@ -205,7 +218,7 @@ export default function Navbar() {
             .nav-cta-btn { display: none !important; }
           }
           .desktop-nav a:hover {
-            color: #A87912 !important;
+            color: #7A5408 !important;
           }
         `}</style>
       </header>
@@ -214,10 +227,15 @@ export default function Navbar() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            id="mobile-nav-drawer"
+            ref={mobileDrawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation menu"
             initial={{ opacity: 0, x: '100%' }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: '100%' }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             style={{
               position: 'fixed',
               inset: 0,
@@ -232,29 +250,32 @@ export default function Navbar() {
             }}
           >
             <nav aria-label="Mobile navigation" style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-              {visibleItems.map((item) => (
-                <NavLink
-                  key={item.id}
-                  to={item.path}
-                  end={item.path === '/'}
-                  style={({ isActive }) => ({
-                    padding: '0.85rem 1rem',
-                    borderRadius: '8px',
-                    fontSize: '1.05rem',
-                    fontWeight: isActive ? 700 : 500,
-                    color: '#2B2216',
-                    background: isActive ? 'var(--gold-gradient)' : '#FFFDF8',
-                    border: '1px solid rgba(168, 121, 18, 0.24)',
-                  })}
-                >
-                  {item.label}
-                </NavLink>
-              ))}
+              {visibleItems.map((item) => {
+                const safePath = sanitizeSafeUrl(item.path) || '/';
+                return (
+                  <NavLink
+                    key={item.id}
+                    to={safePath}
+                    end={safePath === '/'}
+                    style={({ isActive }) => ({
+                      padding: '0.85rem 1rem',
+                      borderRadius: '8px',
+                      fontSize: '1.05rem',
+                      fontWeight: isActive ? 700 : 500,
+                      color: '#2B2216',
+                      background: isActive ? 'var(--gold-gradient)' : '#FFFDF8',
+                      border: '1px solid rgba(168, 121, 18, 0.24)',
+                    })}
+                  >
+                    {item.label}
+                  </NavLink>
+                );
+              })}
             </nav>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <button type="button" onClick={handleBookClick} className="btn btn-gold" style={{ width: '100%' }}>
-                <Calendar size={16} />
+                <Calendar size={16} aria-hidden="true" />
                 {navigation?.bookButtonLabel || 'Book Appointment'}
               </button>
               <button
@@ -266,7 +287,7 @@ export default function Navbar() {
                 className="btn btn-outline-gold"
                 style={{ width: '100%' }}
               >
-                <Phone size={16} />
+                <Phone size={16} aria-hidden="true" />
                 {navigation?.callButtonLabel || 'Call Now'}
               </button>
               <Link
@@ -277,12 +298,12 @@ export default function Navbar() {
                   justifyContent: 'center',
                   gap: '0.5rem',
                   color: '#7A5408',
-                  fontSize: '0.85rem',
+                  fontSize: '0.88rem',
                   fontWeight: 600,
-                  paddingTop: '0.5rem',
+                  padding: '0.6rem',
                 }}
               >
-                <Shield size={14} /> Admin Dashboard
+                <Shield size={14} aria-hidden="true" /> Admin Dashboard
               </Link>
             </div>
           </motion.div>
@@ -295,11 +316,11 @@ export default function Navbar() {
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Call Mahavir Clinic Branch"
+            aria-labelledby="call-branch-dialog-title"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setCallModalOpen(false)}
+            onClick={closeCallModal}
             style={{
               position: 'fixed',
               inset: 0,
@@ -313,6 +334,7 @@ export default function Navbar() {
             }}
           >
             <motion.div
+              ref={callDialogRef}
               initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
@@ -331,15 +353,17 @@ export default function Navbar() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                 <div>
                   <span className="eyebrow" style={{ marginBottom: '0.25rem' }}>Clinic Directory</span>
-                  <h3 style={{ fontSize: '1.6rem', color: '#7A5408' }}>Call a Clinic Branch</h3>
+                  <h2 id="call-branch-dialog-title" style={{ fontSize: '1.6rem', color: '#7A5408' }}>
+                    Call a Clinic Branch
+                  </h2>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setCallModalOpen(false)}
+                  onClick={closeCallModal}
                   aria-label="Close call dialog"
-                  style={{ color: '#5A4C3A', padding: '0.35rem' }}
+                  style={{ color: '#5A4C3A', width: '40px', height: '40px', display: 'grid', placeItems: 'center', borderRadius: '8px' }}
                 >
-                  <X size={20} />
+                  <X size={20} aria-hidden="true" />
                 </button>
               </div>
 
@@ -350,45 +374,48 @@ export default function Navbar() {
               )}
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                {branchesForCall.map((branch) => (
-                  <div
-                    key={branch.id}
-                    style={{
-                      padding: '0.9rem 1rem',
-                      borderRadius: '10px',
-                      background: '#FAF6EC',
-                      border: '1px solid rgba(168, 121, 18, 0.22)',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      gap: '0.75rem',
-                    }}
-                  >
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                        <strong style={{ fontSize: '0.95rem' }}>{branch.name}</strong>
-                        {!branch.isActive && <span className="badge badge-demo">Demo</span>}
+                {branchesForCall.map((branch) => {
+                  const safeTel = sanitizeSafeUrl(`tel:${branch.phone || ''}`, { allowRelative: false, allowTelMail: true });
+                  return (
+                    <div
+                      key={branch.id}
+                      style={{
+                        padding: '0.9rem 1rem',
+                        borderRadius: '10px',
+                        background: '#FAF6EC',
+                        border: '1px solid rgba(168, 121, 18, 0.22)',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '0.75rem',
+                      }}
+                    >
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                          <strong style={{ fontSize: '0.95rem' }}>{branch.name}</strong>
+                          {!branch.isActive && <span className="badge badge-demo">Demo</span>}
+                        </div>
+                        <div style={{ fontSize: '0.82rem', color: '#5A4C3A', display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.2rem' }}>
+                          <MapPin size={12} color="#7A5408" aria-hidden="true" />
+                          <span>{branch.area}, {branch.city}</span>
+                        </div>
                       </div>
-                      <div style={{ fontSize: '0.8rem', color: '#5A4C3A', display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.2rem' }}>
-                        <MapPin size={12} color="#D4A017" />
-                        <span>{branch.area}, {branch.city}</span>
-                      </div>
+                      {safeTel ? (
+                        <a href={safeTel} className="btn btn-gold btn-sm">
+                          <Phone size={13} aria-hidden="true" /> {branch.phone}
+                        </a>
+                      ) : (
+                        <Link
+                          to={`/locations/${branch.slug}`}
+                          onClick={closeCallModal}
+                          className="btn btn-outline-dark btn-sm"
+                        >
+                          View Branch
+                        </Link>
+                      )}
                     </div>
-                    {branch.phone ? (
-                      <a href={`tel:${branch.phone.replace(/[^+\d]/g, '')}`} className="btn btn-gold btn-sm">
-                        <Phone size={13} /> {branch.phone}
-                      </a>
-                    ) : (
-                      <Link
-                        to={`/locations/${branch.slug}`}
-                        onClick={() => setCallModalOpen(false)}
-                        className="btn btn-outline-dark btn-sm"
-                      >
-                        View Branch
-                      </Link>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </motion.div>
           </motion.div>

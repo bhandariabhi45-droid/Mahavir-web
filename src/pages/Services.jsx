@@ -1,8 +1,8 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import SeoHead from '../components/SeoHead';
 import PageBanner, { PAGE_BANNERS } from '../components/PageBanner';
 import ServiceCard from '../components/ServiceCard';
-import AppointmentForm from '../components/AppointmentForm';
 import { useWebsite } from '../context/WebsiteContext';
 
 const SERVICE_CATEGORIES = ['All', 'Orthopaedics', 'IV Therapy', 'Wellness', 'Diagnostics', 'Other'];
@@ -16,10 +16,10 @@ export default function Services() {
     getServicesForBranch,
   } = useWebsite();
 
+  const navigate = useNavigate();
   const branches = activeBranches.length > 0 ? activeBranches : sortedBranches;
   const [category, setCategory] = useState('All');
   const [branchId, setBranchId] = useState('all');
-  const formRef = useRef(null);
 
   const allPublished = useMemo(
     () => [...publishedServices, ...publishedWellness],
@@ -32,7 +32,28 @@ export default function Services() {
   }, [allPublished, branchId, category, getServicesForBranch]);
 
   const handleEnquire = () => {
-    formRef.current?.scrollIntoView({ behavior: 'smooth' });
+    navigate('/contact#appointment', {
+      state: { branchId: branchId !== 'all' ? branchId : '' },
+    });
+  };
+
+  const breadcrumbs = [
+    { label: 'Home', to: '/' },
+    { label: 'Clinical Services', to: '/services' },
+  ];
+  const servicesSchema = {
+    '@type': 'ItemList',
+    name: 'Clinical Services at Mahavir Clinic',
+    itemListElement: allPublished.map((svc, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      item: {
+        '@type': 'Service',
+        name: svc.name,
+        serviceType: svc.category,
+        description: svc.shortDescription || svc.description,
+      },
+    })),
   };
 
   return (
@@ -40,6 +61,8 @@ export default function Services() {
       <SeoHead
         title="Clinical Services"
         description="Explore all published orthopaedic, diagnostic, and clinic-approved wellness services across Mahavir Clinic branches."
+        breadcrumbs={breadcrumbs}
+        schema={servicesSchema}
       />
 
       <PageBanner
@@ -47,6 +70,7 @@ export default function Services() {
         title="Comprehensive Clinic Services"
         description="Browse published orthopaedic specialties and clinic-approved services. Filter by category or branch to view offerings at each location."
         image={PAGE_BANNERS.services}
+        breadcrumbs={breadcrumbs}
       />
 
       <section className="section section-ivory">
@@ -106,19 +130,6 @@ export default function Services() {
               ))}
             </div>
           )}
-        </div>
-      </section>
-
-      <section ref={formRef} className="section section-dark">
-        <div className="container" style={{ maxWidth: '880px' }}>
-          <div className="section-header centered">
-            <div className="eyebrow">Book Consultation</div>
-            <h2 className="section-title">Appointment Enquiry</h2>
-          </div>
-          <AppointmentForm
-            dark
-            defaultBranchId={branchId !== 'all' ? branchId : ''}
-          />
         </div>
       </section>
     </>

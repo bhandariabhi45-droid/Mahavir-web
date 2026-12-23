@@ -12,6 +12,7 @@ import SeoHead from '../components/SeoHead';
 import PageBanner, { PAGE_BANNERS } from '../components/PageBanner';
 import { ASSET_PATHS } from '../services/defaultData';
 import { useWebsite } from '../context/WebsiteContext';
+import { sanitizeImageSrc } from '../services/security';
 
 export default function DoctorDetails() {
   const { slug } = useParams();
@@ -20,16 +21,19 @@ export default function DoctorDetails() {
 
   if (!doctor) {
     return (
-      <PageBanner
-        title="Doctor Profile Not Found"
-        description="The requested doctor profile is unavailable or unpublished."
-        image={PAGE_BANNERS.doctor}
-        style={{ minHeight: '70vh', display: 'flex', alignItems: 'center' }}
-      >
-        <Link to="/doctors" className="btn btn-gold" style={{ marginTop: '1.5rem' }}>
-          View Doctor Profile
-        </Link>
-      </PageBanner>
+      <>
+        <SeoHead title="Doctor Profile Not Found" noIndex />
+        <PageBanner
+          title="Doctor Profile Not Found"
+          description="The requested doctor profile is unavailable or unpublished."
+          image={PAGE_BANNERS.doctor}
+          style={{ minHeight: '70vh', display: 'flex', alignItems: 'center' }}
+        >
+          <Link to="/doctors" className="btn btn-gold" style={{ marginTop: '1.5rem' }}>
+            View Doctor Profile
+          </Link>
+        </PageBanner>
+      </>
     );
   }
 
@@ -38,20 +42,43 @@ export default function DoctorDetails() {
       (doctor.assignedBranches || []).includes(loc.id) ||
       (loc.assignedDoctors || []).includes(doctor.id)
   );
+  const breadcrumbs = [
+    { label: 'Home', to: '/' },
+    { label: doctor.name, to: `/doctors/${doctor.slug}` },
+  ];
+  const physicianSchema = {
+    '@type': 'Physician',
+    name: doctor.name,
+    description: doctor.bio,
+    medicalSpecialty: 'Orthopedic',
+    alumniOf: doctor.education || [],
+    memberOf: (doctor.memberships || []).map((m) => ({
+      '@type': 'Organization',
+      name: m,
+    })),
+    worksFor: assignedBranches.map((b) => ({
+      '@type': 'MedicalClinic',
+      name: `Mahavir Clinic — ${b.name}`,
+    })),
+  };
+  const safePhoto = sanitizeImageSrc(doctor.photo || ASSET_PATHS.doctorImage);
 
   return (
     <>
       <SeoHead
         title={`${doctor.name} – ${doctor.specialization}`}
         description={doctor.bio}
+        breadcrumbs={breadcrumbs}
+        schema={physicianSchema}
       />
 
       <PageBanner
         eyebrow={doctor.specialization}
         title={doctor.name}
         description={`${doctor.qualifications || ''}${doctor.experience ? ` · ${doctor.experience}` : ''}`}
-        descriptionStyle={{ color: '#8C6209', fontWeight: 600, fontSize: '1.15rem' }}
+        descriptionStyle={{ color: '#7A5408', fontWeight: 600, fontSize: '1.15rem' }}
         image={PAGE_BANNERS.doctor}
+        breadcrumbs={breadcrumbs}
       >
         {publishedDoctors.length > 1 && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '1.25rem' }}>
@@ -83,17 +110,17 @@ export default function DoctorDetails() {
                 }}
               >
                 <img
-                  src={doctor.photo || ASSET_PATHS.doctorImage}
-                  alt={doctor.name}
+                  src={safePhoto}
+                  alt={`${doctor.name} — ${doctor.specialization}`}
                   style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', objectPosition: 'center top' }}
                 />
               </div>
 
               {doctor.registration && (
                 <div className="luxury-card" style={{ padding: '1.35rem', display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                  <ShieldCheck size={22} color="#A87912" style={{ flexShrink: 0 }} />
+                  <ShieldCheck size={22} color="#7A5408" aria-hidden="true" style={{ flexShrink: 0 }} />
                   <div>
-                    <div style={{ fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8C6209', fontWeight: 700 }}>
+                    <div style={{ fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#7A5408', fontWeight: 700 }}>
                       Medical Registration
                     </div>
                     <div style={{ fontWeight: 600, fontSize: '0.96rem' }}>{doctor.registration}</div>
@@ -103,9 +130,9 @@ export default function DoctorDetails() {
 
               {assignedBranches.length > 0 && (
                 <div className="luxury-card" style={{ padding: '1.5rem' }}>
-                  <h3 style={{ fontSize: '1.35rem', marginBottom: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <MapPin size={18} color="#A87912" /> Clinic Branch Assignments
-                  </h3>
+                  <h2 style={{ fontSize: '1.35rem', marginBottom: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <MapPin size={18} color="#7A5408" aria-hidden="true" /> Clinic Branch Assignments
+                  </h2>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: '0.55rem' }}>
                     {assignedBranches.map((b) => (
                       <Link key={b.id} to={`/locations/${b.slug}`} className="btn btn-outline-dark btn-sm" style={{ justifyContent: 'flex-start' }}>
@@ -126,13 +153,13 @@ export default function DoctorDetails() {
 
               {doctor.education?.length > 0 && (
                 <div className="luxury-card" style={{ padding: '1.65rem' }}>
-                  <h3 style={{ fontSize: '1.4rem', marginBottom: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <BookOpen size={18} color="#A87912" /> Education &amp; Qualifications
-                  </h3>
+                  <h2 style={{ fontSize: '1.4rem', marginBottom: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <BookOpen size={18} color="#7A5408" aria-hidden="true" /> Education &amp; Qualifications
+                  </h2>
                   <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                     {doctor.education.map((edu, i) => (
                       <li key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', color: 'var(--text-secondary)' }}>
-                        <CheckCircle2 size={15} color="#A87912" style={{ flexShrink: 0 }} /> {edu}
+                        <CheckCircle2 size={15} color="#7A5408" aria-hidden="true" style={{ flexShrink: 0 }} /> {edu}
                       </li>
                     ))}
                   </ul>
@@ -141,13 +168,13 @@ export default function DoctorDetails() {
 
               {doctor.memberships?.length > 0 && (
                 <div className="luxury-card" style={{ padding: '1.65rem' }}>
-                  <h3 style={{ fontSize: '1.4rem', marginBottom: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <Users size={18} color="#A87912" /> Professional Memberships
-                  </h3>
+                  <h2 style={{ fontSize: '1.4rem', marginBottom: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <Users size={18} color="#7A5408" aria-hidden="true" /> Professional Memberships
+                  </h2>
                   <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                     {doctor.memberships.map((mem, i) => (
                       <li key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', color: 'var(--text-secondary)' }}>
-                        <CheckCircle2 size={15} color="#A87912" style={{ flexShrink: 0 }} /> {mem}
+                        <CheckCircle2 size={15} color="#7A5408" aria-hidden="true" style={{ flexShrink: 0 }} /> {mem}
                       </li>
                     ))}
                   </ul>
@@ -156,13 +183,13 @@ export default function DoctorDetails() {
 
               {doctor.awards?.length > 0 && (
                 <div className="luxury-card" style={{ padding: '1.65rem' }}>
-                  <h3 style={{ fontSize: '1.4rem', marginBottom: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <Award size={18} color="#A87912" /> Recognitions &amp; Training Milestones
-                  </h3>
+                  <h2 style={{ fontSize: '1.4rem', marginBottom: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <Award size={18} color="#7A5408" aria-hidden="true" /> Recognitions &amp; Training Milestones
+                  </h2>
                   <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                     {doctor.awards.map((aw, i) => (
                       <li key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', color: 'var(--text-secondary)' }}>
-                        <CheckCircle2 size={15} color="#A87912" style={{ flexShrink: 0 }} /> {aw}
+                        <CheckCircle2 size={15} color="#7A5408" aria-hidden="true" style={{ flexShrink: 0 }} /> {aw}
                       </li>
                     ))}
                   </ul>

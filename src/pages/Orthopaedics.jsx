@@ -22,11 +22,31 @@ export default function Orthopaedics() {
     formRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const breadcrumbs = [
+    { label: 'Home', to: '/' },
+    { label: 'Orthopaedics', to: '/orthopaedics' },
+  ];
+  const orthoSchema = {
+    '@type': 'ItemList',
+    name: 'Orthopaedic Services at Mahavir Clinic',
+    itemListElement: orthoList.map((svc, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      item: {
+        '@type': 'MedicalProcedure',
+        name: svc.name,
+        description: svc.shortDescription || svc.description,
+      },
+    })),
+  };
+
   return (
     <>
       <SeoHead
         title="Orthopaedic Services"
         description="Specialist orthopaedic consultations including knee pain, hip treatment, joint replacement, sports injury, arthroscopy, spine, and rehabilitation."
+        breadcrumbs={breadcrumbs}
+        schema={orthoSchema}
       />
 
       <PageBanner
@@ -34,6 +54,7 @@ export default function Orthopaedics() {
         title={<>Orthopaedic Care &amp; Surgical Consultation</>}
         description="Evidence-led diagnosis, conservative pain management, and surgical consultation led by Dr. Ajay Rathod across our clinic branches."
         image={PAGE_BANNERS.orthopaedics}
+        breadcrumbs={breadcrumbs}
       />
 
       <section className="section section-ivory">

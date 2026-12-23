@@ -247,9 +247,9 @@ export default function LocationManager() {
                     type="button"
                     onClick={() => removePhoto(i)}
                     aria-label="Remove branch image"
-                    style={{ position: 'absolute', top: '3px', right: '3px', background: '#111111', color: '#FFFFFF', borderRadius: '50%', width: '20px', height: '20px', display: 'grid', placeItems: 'center' }}
+                    style={{ position: 'absolute', top: '3px', right: '3px', background: '#111111', color: '#FFFFFF', borderRadius: '50%', width: '26px', height: '26px', display: 'grid', placeItems: 'center' }}
                   >
-                    <X size={12} />
+                    <X size={13} aria-hidden="true" />
                   </button>
                 </div>
               ))}

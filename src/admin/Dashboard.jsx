@@ -67,13 +67,13 @@ export default function Dashboard() {
         {stats.map(({ label, value, sub, icon: Icon, to }) => (
           <Link key={label} to={to} className="admin-card" style={{ display: 'block' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
-              <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#6B6558' }}>{label}</span>
-              <Icon size={18} color="#D4A017" />
+              <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#5E503E' }}>{label}</span>
+              <Icon size={18} color="#7A5408" aria-hidden="true" />
             </div>
             <div className="font-display" style={{ fontSize: '2.35rem', fontWeight: 700, lineHeight: 1.05, marginBottom: '0.3rem' }}>
               {value}
             </div>
-            <div style={{ fontSize: '0.78rem', color: '#A87912', fontWeight: 500 }}>{sub}</div>
+            <div style={{ fontSize: '0.78rem', color: '#7A5408', fontWeight: 600 }}>{sub}</div>
           </Link>
         ))}
       </div>
@@ -82,7 +82,7 @@ export default function Dashboard() {
       <div className="admin-card" style={{ marginBottom: '1.75rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
           <h2 style={{ fontSize: '1.5rem' }}>Branch-Wise Overview</h2>
-          <Link to="/admin/locations" style={{ fontSize: '0.86rem', color: '#A87912', fontWeight: 600 }}>
+          <Link to="/admin/locations" style={{ fontSize: '0.86rem', color: '#7A5408', fontWeight: 600 }}>
             Configure Branches &rarr;
           </Link>
         </div>
@@ -133,7 +133,7 @@ export default function Dashboard() {
       <div className="admin-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
           <h2 style={{ fontSize: '1.5rem' }}>Recent Appointment Enquiries</h2>
-          <Link to="/admin/enquiries" style={{ fontSize: '0.86rem', color: '#A87912', fontWeight: 600 }}>
+          <Link to="/admin/enquiries" style={{ fontSize: '0.86rem', color: '#7A5408', fontWeight: 600 }}>
             Open Enquiry Manager &rarr;
           </Link>
         </div>

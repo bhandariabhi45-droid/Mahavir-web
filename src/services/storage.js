@@ -14,6 +14,7 @@ import {
   DEFAULT_WEBSITE_SETTINGS,
   DEFAULT_WELLNESS,
 } from './defaultData';
+import { recordSecurityEvent, stripUnsafeKeys } from './security';
 
 export const STORAGE_KEYS = {
   SETTINGS: 'mahavir_website_settings',
@@ -54,7 +55,7 @@ export function safeParseJSON(raw, fallback) {
   if (!raw) return fallback;
   try {
     const parsed = JSON.parse(raw);
-    return parsed ?? fallback;
+    return parsed ? stripUnsafeKeys(parsed) : fallback;
   } catch (err) {
     console.warn('[Mahavir Storage] Failed to parse stored JSON, falling back to default:', err);
     return fallback;
@@ -328,6 +329,30 @@ export function initializeAllStorage() {
       }
       window.localStorage.setItem('mahavir_byculla_address_v13', '1');
     }
+    if (!window.localStorage.getItem('mahavir_aeo_faq_v15')) {
+      const rawFaqs = window.localStorage.getItem(STORAGE_KEYS.FAQS);
+      const faqById = Object.fromEntries(
+        (CONTENT_DEFAULTS[STORAGE_KEYS.FAQS] || []).map((f) => [f.id, f])
+      );
+      if (rawFaqs) {
+        const parsedFaqs = safeParseJSON(rawFaqs, null);
+        if (Array.isArray(parsedFaqs)) {
+          const updatedFaqs = parsedFaqs.map((f) => {
+            const def = faqById[f.id];
+            if (!def) return f;
+            if (f.id === 'faq-1' && /frontend demo stores enquiries/i.test(f.answer || '')) {
+              return { ...f, answer: def.answer };
+            }
+            if (f.id === 'faq-2' && /as soon as confirmed/i.test(f.answer || '')) {
+              return { ...f, answer: def.answer };
+            }
+            return f;
+          });
+          saveKey(STORAGE_KEYS.FAQS, updatedFaqs);
+        }
+      }
+      window.localStorage.setItem('mahavir_aeo_faq_v15', '1');
+    }
   } catch {
     // Ignore migration errors
   }
@@ -386,7 +411,8 @@ export function validateBackupPayload(payload) {
   if (!payload || typeof payload !== 'object' || !payload.data || typeof payload.data !== 'object') {
     return { valid: false, error: 'Invalid backup file format. Expected { data: { ... } }.' };
   }
-  const recognizedKeys = Object.keys(CONTENT_DEFAULTS).filter((k) => k in payload.data);
+  const sanitizedData = stripUnsafeKeys(payload.data);
+  const recognizedKeys = Object.keys(CONTENT_DEFAULTS).filter((k) => k in sanitizedData);
   if (recognizedKeys.length === 0) {
     return { valid: false, error: 'No recognized Mahavir Clinic content keys found in backup JSON.' };
   }
@@ -402,11 +428,11 @@ export function validateBackupPayload(payload) {
     STORAGE_KEYS.PROGRAMS,
   ];
   for (const k of arrayKeys) {
-    if (k in payload.data && !Array.isArray(payload.data[k])) {
+    if (k in sanitizedData && !Array.isArray(sanitizedData[k])) {
       return { valid: false, error: `Invalid format for key "${k}". Expected an array.` };
     }
   }
-  return { valid: true, keysCount: recognizedKeys.length };
+  return { valid: true, keysCount: recognizedKeys.length, sanitizedData };
 }
 
 export function importWebsiteBackup(payload) {
@@ -414,11 +440,12 @@ export function importWebsiteBackup(payload) {
   if (!check.valid) return check;
   const updated = {};
   for (const key of Object.keys(CONTENT_DEFAULTS)) {
-    const nextValue = key in payload.data ? payload.data[key] : loadKey(key);
+    const nextValue = key in check.sanitizedData ? check.sanitizedData[key] : loadKey(key);
     const res = saveKey(key, nextValue);
     if (!res.ok) return { valid: false, error: res.error };
     updated[key] = nextValue;
   }
+  recordSecurityEvent('BACKUP_IMPORT', `Imported ${check.keysCount} content keys.`);
   return { valid: true, state: updated };
 }
 
@@ -429,6 +456,7 @@ export function resetAllWebsiteData() {
     saveKey(key, fresh);
     next[key] = fresh;
   });
+  recordSecurityEvent('DATA_RESET', 'Reset website content to default configuration.');
   return next;
 }
 
@@ -441,10 +469,12 @@ export function slugify(text) {
     .replace(/-+/g, '-');
 }
 
+const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
 export function processImageUpload(file, { maxDimension = 1200, maxKB = 450 } = {}) {
   return new Promise((resolve, reject) => {
-    if (!file || !file.type.startsWith('image/')) {
-      reject(new Error('Please select a valid image file (PNG, JPG, WebP).'));
+    if (!file || !ALLOWED_IMAGE_MIME_TYPES.has(file.type)) {
+      reject(new Error('Please select a valid raster image file (PNG, JPG, or WebP). SVG files are blocked for security.'));
       return;
     }
     if (file.size > 6 * 1024 * 1024) {

@@ -5,14 +5,23 @@ import { useWebsite } from '../context/WebsiteContext';
 
 export default function Terms() {
   const { footer } = useWebsite();
+  const breadcrumbs = [
+    { label: 'Home', to: '/' },
+    { label: 'Terms & Conditions', to: '/terms' },
+  ];
 
   return (
     <>
-      <SeoHead title="Terms & Conditions" description="Terms and clinical disclaimer for the Mahavir Clinic website." />
+      <SeoHead
+        title="Terms & Conditions"
+        description="Terms and clinical disclaimer for the Mahavir Clinic website."
+        breadcrumbs={breadcrumbs}
+      />
       <PageBanner
         eyebrow={<>Legal &amp; Governance</>}
         title={<>Terms &amp; Conditions</>}
         image={PAGE_BANNERS.legal}
+        breadcrumbs={breadcrumbs}
       />
       <section className="section section-ivory">
         <div className="container" style={{ maxWidth: '840px' }}>

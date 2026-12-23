@@ -131,13 +131,13 @@ export default function WellnessManager() {
       </div>
 
       <div className="notice-banner" style={{ marginBottom: '1.25rem' }}>
-        <AlertTriangle size={18} color="#A87912" style={{ flexShrink: 0, marginTop: '2px' }} />
+        <AlertTriangle size={18} color="#7A5408" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }} />
         <div>
           <strong>Clinical Governance Policy:</strong> Avoid guaranteed cure claims. Every IV or preventive wellness service requires explicit Clinic Approval before it appears publicly on the website.
         </div>
       </div>
 
-      {msg && <div className="admin-toast">{msg}</div>}
+      {msg && <div role="status" className="admin-toast">{msg}</div>}
 
       {editing ? (
         <form onSubmit={handleSave} className="admin-card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>

@@ -5,14 +5,23 @@ import { useWebsite } from '../context/WebsiteContext';
 
 export default function PrivacyPolicy() {
   const { footer } = useWebsite();
+  const breadcrumbs = [
+    { label: 'Home', to: '/' },
+    { label: 'Privacy Policy', to: '/privacy-policy' },
+  ];
 
   return (
     <>
-      <SeoHead title="Privacy Policy" description="Privacy Policy for the Mahavir Clinic website." />
+      <SeoHead
+        title="Privacy Policy"
+        description="Privacy Policy for the Mahavir Clinic website."
+        breadcrumbs={breadcrumbs}
+      />
       <PageBanner
         eyebrow={<>Legal &amp; Governance</>}
         title="Privacy Policy"
         image={PAGE_BANNERS.legal}
+        breadcrumbs={breadcrumbs}
       />
       <section className="section section-ivory">
         <div className="container" style={{ maxWidth: '840px' }}>

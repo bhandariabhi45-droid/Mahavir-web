@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, Lock, LogIn } from 'lucide-react';
+import { ArrowLeft, Info, LogIn } from 'lucide-react';
 import SeoHead from '../components/SeoHead';
 import { ASSET_PATHS } from '../services/defaultData';
 import { useAuth } from '../context/AuthContext';
@@ -14,25 +14,38 @@ export default function AdminLogin() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   if (isAuthenticated) {
     return <Navigate to={redirectTo} replace />;
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const res = login(username, password);
-    if (res.ok) {
-      navigate(redirectTo, { replace: true });
-    } else {
-      setError(res.error);
+    if (submitting) return;
+    setError('');
+    setSubmitting(true);
+    try {
+      const res = await login(username, password);
+      if (res.ok) {
+        navigate(redirectTo, { replace: true });
+      } else {
+        setError(res.error);
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
     <>
-      <SeoHead title="Admin Login" description="Demo Admin Dashboard Login for Mahavir Clinic CMS." />
-      <div
+      <SeoHead
+        title="Admin Login"
+        description="Mahavir Clinic administrator sign-in."
+        noIndex
+      />
+      <main
+        id="main-content"
         className="section-dark"
         style={{
           minHeight: '100vh',
@@ -54,7 +67,9 @@ export default function AdminLogin() {
             <img
               src={ASSET_PATHS.logoImage}
               alt="Mahavir Clinic"
-              style={{ height: '64px', margin: '0 auto 0.9rem' }}
+              width="64"
+              height="64"
+              style={{ height: '64px', width: 'auto', margin: '0 auto 0.9rem' }}
             />
             <span className="eyebrow" style={{ justifyContent: 'center', marginBottom: '0.4rem' }}>
               CMS Administration
@@ -66,16 +81,13 @@ export default function AdminLogin() {
             className="notice-banner"
             style={{ marginBottom: '1.5rem', fontSize: '0.84rem' }}
           >
-            <AlertTriangle size={18} color="#A87912" style={{ flexShrink: 0, marginTop: '2px' }} />
+            <Info size={18} color="#7A5408" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
-              <strong>Frontend Demo Authentication Only:</strong> Uses browser <code>LocalStorage</code> for demonstration and preview. This is <strong>not</strong> secure production authentication.
-              <div style={{ marginTop: '0.45rem', color: '#8C6209', fontWeight: 600 }}>
-                Demo Credentials: <code>admin</code> / <code>Mahavir@123</code>
-              </div>
+              <strong>Session Notice:</strong> CMS changes are stored locally in this browser. For production multi-user security, pair this interface with server-side authentication.
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <div className="form-group">
               <label className="form-label" htmlFor="admin-user">
                 Username
@@ -83,8 +95,13 @@ export default function AdminLogin() {
               <input
                 id="admin-user"
                 type="text"
+                autoComplete="username"
+                maxLength={64}
+                required
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? 'admin-login-error' : undefined}
                 className="form-control"
-                placeholder="admin"
+                placeholder="Enter username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
               />
@@ -97,6 +114,11 @@ export default function AdminLogin() {
               <input
                 id="admin-pass"
                 type="password"
+                autoComplete="current-password"
+                maxLength={128}
+                required
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? 'admin-login-error' : undefined}
                 className="form-control"
                 placeholder="Enter password"
                 value={password}
@@ -106,41 +128,35 @@ export default function AdminLogin() {
 
             {error && (
               <div
+                id="admin-login-error"
+                role="alert"
+                aria-live="assertive"
                 style={{
                   padding: '0.7rem 0.9rem',
                   borderRadius: '8px',
                   background: '#FDE8E6',
-                  border: '1px solid #D9534F',
-                  color: '#8B2118',
+                  border: '1px solid #B4382A',
+                  color: '#7D1E16',
                   fontSize: '0.86rem',
+                  fontWeight: 500,
                 }}
               >
                 {error}
               </div>
             )}
 
-            <button type="submit" className="btn btn-gold" style={{ width: '100%', marginTop: '0.25rem' }}>
-              <LogIn size={16} /> Sign In to Dashboard
+            <button type="submit" disabled={submitting} className="btn btn-gold" style={{ width: '100%', marginTop: '0.25rem' }}>
+              <LogIn size={16} aria-hidden="true" /> {submitting ? 'Signing In...' : 'Sign In to Dashboard'}
             </button>
           </form>
 
-          <div style={{ marginTop: '1.35rem', textAlign: 'center', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', fontSize: '0.84rem' }}>
-            <Link to="/" style={{ color: '#5A4C3A', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-              <ArrowLeft size={14} /> Back to Website
+          <div style={{ marginTop: '1.35rem', textAlign: 'center', fontSize: '0.84rem' }}>
+            <Link to="/" style={{ color: '#5A4C3A', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontWeight: 500 }}>
+              <ArrowLeft size={14} aria-hidden="true" /> Back to Website
             </Link>
-            <button
-              type="button"
-              onClick={() => {
-                setUsername('admin');
-                setPassword('Mahavir@123');
-              }}
-              style={{ color: '#8C6209', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
-            >
-              <Lock size={13} /> Autofill Demo
-            </button>
           </div>
         </div>
-      </div>
+      </main>
     </>
   );
 }

@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useWebsite } from '../context/WebsiteContext';
+import { sanitizeMapEmbedUrl, sanitizeSafeUrl } from '../services/security';
 
 export default function LocationFinder({ onBookBranch }) {
   const {
@@ -62,15 +63,22 @@ export default function LocationFinder({ onBookBranch }) {
 
   const selectedDocs = activeSelection ? getDoctorsForBranch(activeSelection.id) : [];
   const selectedSvcs = activeSelection ? getServicesForBranch(activeSelection.id) : [];
+  const safeEmbedUrl = activeSelection ? sanitizeMapEmbedUrl(activeSelection.googleMapsEmbedUrl) : '';
+  const safeDirectionsUrl = activeSelection
+    ? sanitizeSafeUrl(activeSelection.googleMapsDirectionsUrl, { allowRelative: false })
+    : '';
+  const safeTelUrl = activeSelection
+    ? sanitizeSafeUrl(`tel:${activeSelection.phone || ''}`, { allowRelative: false, allowTelMail: true })
+    : '';
 
   return (
     <div>
       {activeBranches.length === 0 && (
         <div className="notice-banner" style={{ marginBottom: '1.5rem' }}>
-          <Info size={18} color="#D4A017" style={{ flexShrink: 0, marginTop: '2px' }} />
+          <Info size={18} color="#7A5408" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }} />
           <div>
             <strong>Demo Location Finder Preview:</strong> The four clinic branches are currently unpublished demo templates without fabricated addresses or coordinates. Publish verified branch details and map links in{' '}
-            <Link to="/admin/locations" style={{ textDecoration: 'underline', color: '#A87912', fontWeight: 600 }}>
+            <Link to="/admin/locations" style={{ textDecoration: 'underline', color: '#7A5408', fontWeight: 600 }}>
               Admin &rarr; Clinic Locations
             </Link>{' '}
             to activate live pins.
@@ -94,7 +102,8 @@ export default function LocationFinder({ onBookBranch }) {
           <div style={{ position: 'relative' }}>
             <Search
               size={16}
-              color="#A87912"
+              color="#7A5408"
+              aria-hidden="true"
               style={{ position: 'absolute', left: '0.9rem', top: '50%', transform: 'translateY(-50%)' }}
             />
             <input
@@ -150,14 +159,15 @@ export default function LocationFinder({ onBookBranch }) {
                 <button
                   key={branch.id}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => setSelectedBranchId(branch.id)}
                   className="luxury-card"
                   style={{
                     textAlign: 'left',
                     padding: '1.2rem 1.3rem',
-                    borderColor: isSelected ? 'var(--gold-primary)' : undefined,
-                    boxShadow: isSelected ? '0 0 0 2px rgba(212,160,23,0.22)' : undefined,
-                    background: isSelected ? 'rgba(212, 160, 23, 0.05)' : 'var(--bg-surface)',
+                    borderColor: isSelected ? 'var(--gold-ink)' : undefined,
+                    boxShadow: isSelected ? '0 0 0 2px rgba(122,84,8,0.28)' : undefined,
+                    background: isSelected ? 'rgba(212, 160, 23, 0.08)' : 'var(--bg-surface)',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.35rem', flexWrap: 'wrap' }}>
@@ -167,10 +177,10 @@ export default function LocationFinder({ onBookBranch }) {
                       {!branch.isActive && <span className="badge badge-demo">Demo</span>}
                     </div>
                   </div>
-                  <div style={{ fontSize: '0.84rem', color: '#A87912', fontWeight: 600, marginBottom: '0.3rem' }}>
+                  <div style={{ fontSize: '0.84rem', color: '#7A5408', fontWeight: 600, marginBottom: '0.3rem' }}>
                     {branch.area} &middot; {branch.city}
                   </div>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                     {branch.address}
                   </p>
                 </button>
@@ -192,10 +202,10 @@ export default function LocationFinder({ onBookBranch }) {
                 position: 'relative',
               }}
             >
-              {activeSelection.isActive && activeSelection.googleMapsEmbedUrl ? (
+              {activeSelection.isActive && safeEmbedUrl ? (
                 <iframe
                   title={`Map for ${activeSelection.name}`}
-                  src={activeSelection.googleMapsEmbedUrl}
+                  src={safeEmbedUrl}
                   style={{ width: '100%', height: '100%', border: 0 }}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
@@ -212,6 +222,7 @@ export default function LocationFinder({ onBookBranch }) {
                   )}&z=15&output=embed`}
                   style={{ width: '100%', height: '100%', border: 0 }}
                   loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
                 />
               ) : (
                 <div
@@ -226,15 +237,15 @@ export default function LocationFinder({ onBookBranch }) {
                     background: 'radial-gradient(circle at center, #FFFDF8 0%, #F2E7CF 80%)',
                   }}
                 >
-                  <MapPin size={34} color="#A87912" style={{ marginBottom: '0.75rem' }} />
-                  <h4 style={{ fontSize: '1.35rem', color: '#7A5408', marginBottom: '0.45rem' }}>
+                  <MapPin size={34} color="#7A5408" aria-hidden="true" style={{ marginBottom: '0.75rem' }} />
+                  <h3 style={{ fontSize: '1.35rem', color: '#7A5408', marginBottom: '0.45rem' }}>
                     {activeSelection.name} — Interactive Map
-                  </h4>
+                  </h3>
                   <p style={{ fontSize: '0.88rem', color: '#5A4C3A', maxWidth: '460px', lineHeight: 1.6 }}>
                     Verified map pins and interactive directions appear once real coordinates (Latitude / Longitude) or a Google Maps Embed URL are published in Admin &rarr; Clinic Locations.
                   </p>
                   {verifiedBranchesWithCoords.length > 0 && (
-                    <div style={{ marginTop: '0.75rem', fontSize: '0.8rem', color: '#8C6209', fontWeight: 600 }}>
+                    <div style={{ marginTop: '0.75rem', fontSize: '0.82rem', color: '#7A5408', fontWeight: 600 }}>
                       {verifiedBranchesWithCoords.length} verified branch coordinate(s) active.
                     </div>
                   )}
@@ -258,15 +269,15 @@ export default function LocationFinder({ onBookBranch }) {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', fontSize: '0.92rem', color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.55rem' }}>
-                  <MapPin size={16} color="#D4A017" style={{ flexShrink: 0, marginTop: '3px' }} />
+                  <MapPin size={16} color="#7A5408" aria-hidden="true" style={{ flexShrink: 0, marginTop: '3px' }} />
                   <span>{activeSelection.address}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-                  <Clock size={16} color="#D4A017" />
+                  <Clock size={16} color="#7A5408" aria-hidden="true" />
                   <span>{activeSelection.openingDays} &middot; {activeSelection.openingHours}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-                  <Phone size={16} color="#D4A017" />
+                  <Phone size={16} color="#7A5408" aria-hidden="true" />
                   <span>{activeSelection.phone || 'Contact number pending verification'}</span>
                 </div>
               </div>
@@ -283,16 +294,16 @@ export default function LocationFinder({ onBookBranch }) {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#A87912', display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.35rem' }}>
-                    <Users size={13} /> Assigned Doctors ({selectedDocs.length})
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#7A5408', display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.35rem' }}>
+                    <Users size={13} aria-hidden="true" /> Assigned Doctors ({selectedDocs.length})
                   </div>
                   <div style={{ fontSize: '0.86rem', color: 'var(--text-primary)' }}>
                     {selectedDocs.length > 0 ? selectedDocs.map((d) => d.name).join(', ') : 'Pending branch assignment'}
                   </div>
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#A87912', display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.35rem' }}>
-                    <Stethoscope size={13} /> Services ({selectedSvcs.length})
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#7A5408', display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.35rem' }}>
+                    <Stethoscope size={13} aria-hidden="true" /> Services ({selectedSvcs.length})
                   </div>
                   <div style={{ fontSize: '0.86rem', color: 'var(--text-primary)' }}>
                     {selectedSvcs.slice(0, 3).map((s) => s.name).join(', ')}
@@ -302,24 +313,25 @@ export default function LocationFinder({ onBookBranch }) {
               </div>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem' }}>
-                {activeSelection.phone && (
-                  <a href={`tel:${activeSelection.phone.replace(/[^+\d]/g, '')}`} className="btn btn-dark btn-sm">
-                    <Phone size={14} /> Call Branch
+                {safeTelUrl && (
+                  <a href={safeTelUrl} className="btn btn-dark btn-sm">
+                    <Phone size={14} aria-hidden="true" /> Call Branch
                   </a>
                 )}
-                {activeSelection.googleMapsDirectionsUrl && (
+                {safeDirectionsUrl && (
                   <a
-                    href={activeSelection.googleMapsDirectionsUrl}
+                    href={safeDirectionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-outline-dark btn-sm"
+                    aria-label={`Get Google Maps directions to ${activeSelection.name} (opens in new tab)`}
                   >
-                    <Navigation size={14} /> Get Directions
+                    <Navigation size={14} aria-hidden="true" /> Get Directions
                   </a>
                 )}
                 {onBookBranch && (
                   <button type="button" onClick={() => onBookBranch(activeSelection)} className="btn btn-gold btn-sm">
-                    <Calendar size={14} /> Book at This Branch
+                    <Calendar size={14} aria-hidden="true" /> Book at This Branch
                   </button>
                 )}
               </div>

@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Calendar, CheckCircle2, Info, Send } from 'lucide-react';
 import { useWebsite } from '../context/WebsiteContext';
+import { sanitizeText } from '../services/security';
 
 export default function AppointmentForm({
   defaultBranchId = '',
@@ -15,6 +16,7 @@ export default function AppointmentForm({
 
   const selectableBranches = activeBranches.length > 0 ? activeBranches : sortedBranches;
   const usingDemoBranches = activeBranches.length === 0;
+  const formRef = useRef(null);
 
   const [form, setForm] = useState({
     fullName: '',
@@ -38,43 +40,60 @@ export default function AppointmentForm({
 
   const validate = () => {
     const next = {};
-    if (!form.fullName.trim() || form.fullName.trim().length < 2) {
+    const cleanName = sanitizeText(form.fullName, { maxLength: 100 });
+    if (!cleanName || cleanName.length < 2) {
       next.fullName = 'Please enter your full name.';
     }
     const digits = form.mobile.replace(/\D/g, '');
     if (digits.length < 10 || digits.length > 15) {
       next.mobile = 'Please enter a valid 10–15 digit mobile number.';
     }
-    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+    const cleanEmail = sanitizeText(form.email, { maxLength: 120 });
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       next.email = 'Please enter a valid email address.';
     }
-    if (!form.branchId) {
+    if (!form.branchId || !selectableBranches.some((b) => b.id === form.branchId)) {
       next.branchId = 'Please select a preferred clinic branch.';
     }
-    if (!form.preferredDate) {
-      next.preferredDate = 'Please select a preferred consultation date.';
+    if (!form.preferredDate || form.preferredDate < todayISO) {
+      next.preferredDate = 'Please select a valid upcoming consultation date.';
     }
     setErrors(next);
-    return Object.keys(next).length === 0;
+    return next;
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!validate()) return;
+    const validationErrors = validate();
+    const firstKey = Object.keys(validationErrors)[0];
+    if (firstKey) {
+      const idMap = {
+        fullName: 'enq-name',
+        mobile: 'enq-mobile',
+        email: 'enq-email',
+        preferredDate: 'enq-date',
+        branchId: 'enq-branch',
+      };
+      const target = formRef.current?.querySelector(`#${idMap[firstKey]}`);
+      target?.focus();
+      return;
+    }
 
     const selectedBranch = selectableBranches.find((b) => b.id === form.branchId);
     const res = addEnquiry({
-      ...form,
-      fullName: form.fullName.trim(),
-      mobile: form.mobile.trim(),
-      email: form.email.trim(),
-      message: form.message.trim(),
+      fullName: sanitizeText(form.fullName, { maxLength: 100 }),
+      mobile: sanitizeText(form.mobile, { maxLength: 20 }),
+      email: sanitizeText(form.email, { maxLength: 120 }),
+      branchId: form.branchId,
+      preferredDate: form.preferredDate,
+      message: sanitizeText(form.message, { maxLength: 1000, allowNewlines: true }),
       branchName: selectedBranch?.name || 'Selected Branch',
       isDemoBranch: !selectedBranch?.isActive,
     });
 
     if (res.ok) {
       setSubmittedReceipt(res.enquiry);
+      setErrors({});
       setForm((prev) => ({
         ...prev,
         fullName: '',
@@ -90,13 +109,14 @@ export default function AppointmentForm({
 
   return (
     <div
+      ref={formRef}
       className={dark ? 'luxury-card-dark' : 'luxury-card'}
       style={{
         padding: compact ? '1.5rem' : 'clamp(1.6rem, 3.5vw, 2.5rem)',
       }}
     >
       <div className="notice-banner" style={{ marginBottom: '1.5rem' }}>
-        <Info size={18} color="#D4A017" style={{ flexShrink: 0, marginTop: '2px' }} />
+        <Info size={18} color="#7A5408" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }} />
         <div>
           <strong>Frontend Demo Notice:</strong> This website runs strictly in frontend demonstration mode. Enquiries submitted here are saved locally in browser <code>LocalStorage</code> and appear inside the Admin Dashboard, and are <strong>not transmitted to Mahavir Clinic staff</strong>.
         </div>
@@ -121,23 +141,24 @@ export default function AppointmentForm({
       {submittedReceipt && (
         <div
           role="status"
+          aria-live="polite"
           style={{
             marginBottom: '1.5rem',
             padding: '1.25rem',
             borderRadius: '10px',
             border: '1px solid #D4A017',
-            background: 'rgba(244, 236, 218, 0.72)',
+            background: 'rgba(244, 236, 218, 0.85)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.45rem' }}>
-            <CheckCircle2 size={20} color="#D4A017" />
-            <strong style={{ fontSize: '1.05rem' }}>Demo Enquiry Saved Locally</strong>
+            <CheckCircle2 size={20} color="#7A5408" aria-hidden="true" />
+            <strong style={{ fontSize: '1.05rem', color: '#2B2216' }}>Demo Enquiry Saved Locally</strong>
           </div>
-          <p style={{ fontSize: '0.9rem', lineHeight: 1.6 }}>
+          <p style={{ fontSize: '0.9rem', lineHeight: 1.6, color: '#2B2216' }}>
             Enquiry reference <strong>{submittedReceipt.id}</strong> for{' '}
             <strong>{submittedReceipt.fullName}</strong> has been logged under{' '}
             <strong>{submittedReceipt.branchName}</strong> (Status: <em>{submittedReceipt.status}</em>).
-            Reminders: this frontend demo does not send messages to clinic staff.
+            Reminder: this frontend demo does not send messages to clinic staff.
           </p>
         </div>
       )}
@@ -149,12 +170,21 @@ export default function AppointmentForm({
             <input
               id="enq-name"
               type="text"
+              autoComplete="name"
+              maxLength={100}
+              required
+              aria-invalid={Boolean(errors.fullName)}
+              aria-describedby={errors.fullName ? 'enq-name-error' : undefined}
               className="form-control"
               placeholder="Enter patient full name"
               value={form.fullName}
               onChange={(e) => setForm({ ...form, fullName: e.target.value })}
             />
-            {errors.fullName && <span className="form-error">{errors.fullName}</span>}
+            {errors.fullName && (
+              <span id="enq-name-error" role="alert" className="form-error">
+                {errors.fullName}
+              </span>
+            )}
           </div>
 
           <div className="form-group">
@@ -162,12 +192,21 @@ export default function AppointmentForm({
             <input
               id="enq-mobile"
               type="tel"
+              autoComplete="tel"
+              maxLength={20}
+              required
+              aria-invalid={Boolean(errors.mobile)}
+              aria-describedby={errors.mobile ? 'enq-mobile-error' : undefined}
               className="form-control"
               placeholder="e.g., +91 98XXXXXXXX"
               value={form.mobile}
               onChange={(e) => setForm({ ...form, mobile: e.target.value })}
             />
-            {errors.mobile && <span className="form-error">{errors.mobile}</span>}
+            {errors.mobile && (
+              <span id="enq-mobile-error" role="alert" className="form-error">
+                {errors.mobile}
+              </span>
+            )}
           </div>
         </div>
 
@@ -177,27 +216,41 @@ export default function AppointmentForm({
             <input
               id="enq-email"
               type="email"
+              autoComplete="email"
+              maxLength={120}
+              required
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'enq-email-error' : undefined}
               className="form-control"
               placeholder="patient@example.com"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />
-            {errors.email && <span className="form-error">{errors.email}</span>}
+            {errors.email && (
+              <span id="enq-email-error" role="alert" className="form-error">
+                {errors.email}
+              </span>
+            )}
           </div>
 
           <div className="form-group">
             <label className="form-label" htmlFor="enq-date">Preferred Date *</label>
-            <div style={{ position: 'relative' }}>
-              <input
-                id="enq-date"
-                type="date"
-                min={todayISO}
-                className="form-control"
-                value={form.preferredDate}
-                onChange={(e) => setForm({ ...form, preferredDate: e.target.value })}
-              />
-            </div>
-            {errors.preferredDate && <span className="form-error">{errors.preferredDate}</span>}
+            <input
+              id="enq-date"
+              type="date"
+              min={todayISO}
+              required
+              aria-invalid={Boolean(errors.preferredDate)}
+              aria-describedby={errors.preferredDate ? 'enq-date-error' : undefined}
+              className="form-control"
+              value={form.preferredDate}
+              onChange={(e) => setForm({ ...form, preferredDate: e.target.value })}
+            />
+            {errors.preferredDate && (
+              <span id="enq-date-error" role="alert" className="form-error">
+                {errors.preferredDate}
+              </span>
+            )}
           </div>
         </div>
 
@@ -205,6 +258,9 @@ export default function AppointmentForm({
           <label className="form-label" htmlFor="enq-branch">Preferred Clinic Branch *</label>
           <select
             id="enq-branch"
+            required
+            aria-invalid={Boolean(errors.branchId)}
+            aria-describedby={errors.branchId ? 'enq-branch-error' : undefined}
             className="form-control"
             value={form.branchId}
             onChange={(e) => setForm({ ...form, branchId: e.target.value })}
@@ -216,7 +272,11 @@ export default function AppointmentForm({
               </option>
             ))}
           </select>
-          {errors.branchId && <span className="form-error">{errors.branchId}</span>}
+          {errors.branchId && (
+            <span id="enq-branch-error" role="alert" className="form-error">
+              {errors.branchId}
+            </span>
+          )}
         </div>
 
         <div className="form-group">
@@ -224,6 +284,7 @@ export default function AppointmentForm({
           <textarea
             id="enq-message"
             rows={compact ? 3 : 4}
+            maxLength={1000}
             className="form-control"
             placeholder="Briefly share joint concern, preferred time window, or questions..."
             value={form.message}
@@ -231,16 +292,20 @@ export default function AppointmentForm({
           />
         </div>
 
-        {errors.submit && <div className="form-error">{errors.submit}</div>}
+        {errors.submit && (
+          <div role="alert" className="form-error">
+            {errors.submit}
+          </div>
+        )}
 
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', marginTop: '0.35rem' }}>
-          <span style={{ fontSize: '0.8rem', color: dark ? '#C2BAA7' : 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-            <Calendar size={14} color="#D4A017" />
+          <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+            <Calendar size={14} color="#7A5408" aria-hidden="true" />
             Associated directly with selected branch in Admin Enquiries.
           </span>
 
           <button type="submit" className="btn btn-gold">
-            <Send size={15} />
+            <Send size={15} aria-hidden="true" />
             Submit Appointment Enquiry
           </button>
         </div>

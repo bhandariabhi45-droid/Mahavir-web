@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ASSET_PATHS } from '../services/defaultData';
 import { useWebsite } from '../context/WebsiteContext';
 
@@ -7,11 +7,12 @@ const SESSION_FLAG = 'mahavir_initial_loader_seen';
 
 export default function Loader() {
   const { settings } = useWebsite();
+  const prefersReduced = useReducedMotion();
   const [shouldRender, setShouldRender] = useState(() => {
     try {
       return !window.sessionStorage.getItem(SESSION_FLAG);
     } catch {
-      return true;
+      return false;
     }
   });
   const [progress, setProgress] = useState(0);
@@ -25,8 +26,18 @@ export default function Loader() {
       // Ignore sessionStorage blocks
     }
 
+    if (prefersReduced) {
+      setShouldRender(false);
+      return undefined;
+    }
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShouldRender(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+
     const start = performance.now();
-    const duration = 1450;
+    const duration = 360;
     let frameId;
 
     const tick = (now) => {
@@ -41,22 +52,23 @@ export default function Loader() {
 
     const dismissTimer = setTimeout(() => {
       setShouldRender(false);
-    }, 1750);
+    }, 450);
 
     return () => {
+      window.removeEventListener('keydown', onKeyDown);
       cancelAnimationFrame(frameId);
       clearTimeout(dismissTimer);
     };
-  }, [shouldRender]);
+  }, [shouldRender, prefersReduced]);
 
   return (
     <AnimatePresence>
-      {shouldRender && (
+      {shouldRender && !prefersReduced && (
         <motion.div
           role="status"
           aria-label="Loading Mahavir Clinic"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+          exit={{ opacity: 0, transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] } }}
           style={{
             position: 'fixed',
             inset: 0,
@@ -70,9 +82,9 @@ export default function Loader() {
           }}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 12 }}
+            initial={{ opacity: 0.85, scale: 0.96, y: 6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             style={{
               display: 'flex',
               flexDirection: 'column',
@@ -81,29 +93,13 @@ export default function Loader() {
               position: 'relative',
             }}
           >
-            <motion.div
-              animate={{
-                scale: [1, 1.08, 1],
-                opacity: [0.35, 0.65, 0.35],
-              }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-              style={{
-                position: 'absolute',
-                top: '-24px',
-                width: '260px',
-                height: '200px',
-                borderRadius: '50%',
-                background: 'radial-gradient(circle, rgba(212,160,23,0.34) 0%, transparent 70%)',
-                filter: 'blur(22px)',
-                pointerEvents: 'none',
-              }}
-            />
-
             <img
               src={ASSET_PATHS.logoImage}
               alt={settings?.clinicName || 'Mahavir Clinic'}
+              width="220"
+              height="220"
               style={{
-                width: 'min(230px, 56vw)',
+                width: 'min(220px, 54vw)',
                 height: 'auto',
                 position: 'relative',
                 zIndex: 1,
@@ -113,25 +109,26 @@ export default function Loader() {
 
             <p
               style={{
-                marginTop: '1.25rem',
-                fontSize: '0.78rem',
-                letterSpacing: '0.28em',
+                marginTop: '1.1rem',
+                fontSize: '0.82rem',
+                letterSpacing: '0.24em',
                 textTransform: 'uppercase',
-                color: '#8C6209',
-                fontWeight: 600,
+                color: '#7A5408',
+                fontWeight: 700,
               }}
             >
               Orthopaedics &amp; Personalized Wellness
             </p>
 
             <div
+              aria-hidden="true"
               style={{
                 width: 'min(260px, 68vw)',
                 height: '3px',
                 background: 'rgba(168, 121, 18, 0.18)',
                 borderRadius: '999px',
                 overflow: 'hidden',
-                marginTop: '1.5rem',
+                marginTop: '1.2rem',
               }}
             >
               <div
@@ -139,7 +136,7 @@ export default function Loader() {
                   width: `${progress}%`,
                   height: '100%',
                   background: 'linear-gradient(90deg, #A87912, #D4A017, #F3D77A)',
-                  transition: 'width 60ms linear',
+                  transition: 'width 50ms linear',
                 }}
               />
             </div>
@@ -148,11 +145,14 @@ export default function Loader() {
               type="button"
               onClick={() => setShouldRender(false)}
               style={{
-                marginTop: '1.15rem',
-                fontSize: '0.72rem',
-                letterSpacing: '0.16em',
+                marginTop: '1rem',
+                minHeight: '36px',
+                padding: '0.35rem 0.75rem',
+                fontSize: '0.78rem',
+                letterSpacing: '0.14em',
                 textTransform: 'uppercase',
-                color: '#7C6E5A',
+                color: '#5A4C3A',
+                fontWeight: 600,
               }}
             >
               Entering Clinic ({progress}%)

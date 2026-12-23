@@ -44,10 +44,11 @@ export default function EnquiryManager() {
       <div className="admin-card" style={{ marginBottom: '1.25rem' }}>
         <div className="grid-3" style={{ gap: '1rem' }}>
           <div className="form-group">
-            <label className="form-label">Search Patient</label>
+            <label htmlFor="enq-search" className="form-label">Search Patient</label>
             <div style={{ position: 'relative' }}>
-              <Search size={15} color="#A87912" style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)' }} />
+              <Search size={15} color="#7A5408" aria-hidden="true" style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)' }} />
               <input
+                id="enq-search"
                 className="form-control"
                 style={{ paddingLeft: '2.3rem' }}
                 placeholder="Name, phone, email, or service..."
@@ -58,8 +59,8 @@ export default function EnquiryManager() {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Filter by Branch</label>
-            <select className="form-control" value={branchFilter} onChange={(e) => setBranchFilter(e.target.value)}>
+            <label htmlFor="enq-branch" className="form-label">Filter by Branch</label>
+            <select id="enq-branch" className="form-control" value={branchFilter} onChange={(e) => setBranchFilter(e.target.value)}>
               <option value="all">All Clinic Branches</option>
               {locations.map((loc) => (
                 <option key={loc.id} value={loc.id}>{loc.name}</option>
@@ -68,8 +69,8 @@ export default function EnquiryManager() {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Filter by Status</label>
-            <select className="form-control" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <label htmlFor="enq-status" className="form-label">Filter by Status</label>
+            <select id="enq-status" className="form-control" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
               <option value="all">All Statuses</option>
               {STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
             </select>
@@ -79,7 +80,7 @@ export default function EnquiryManager() {
 
       <div className="admin-card">
         {filtered.length === 0 ? (
-          <p style={{ color: '#6B6558', padding: '1rem 0' }}>
+          <p style={{ color: '#5E503E', padding: '1rem 0' }}>
             No appointment enquiries matched your filters. Submit an enquiry from the public Appointment Enquiry form to see it here.
           </p>
         ) : (
@@ -100,15 +101,15 @@ export default function EnquiryManager() {
                   <tr key={enq.id}>
                     <td>
                       <strong>{enq.fullName}</strong>
-                      <div style={{ fontSize: '0.8rem', color: '#6B6558' }}>{enq.mobile}</div>
-                      <div style={{ fontSize: '0.8rem', color: '#6B6558' }}>{enq.email}</div>
+                      <div style={{ fontSize: '0.8rem', color: '#5E503E' }}>{enq.mobile}</div>
+                      <div style={{ fontSize: '0.8rem', color: '#5E503E' }}>{enq.email}</div>
                     </td>
                     <td>
                       <span className="badge badge-neutral">{enq.branchName}</span>
                     </td>
                     <td>
                       {enq.preferredService && <div style={{ fontWeight: 600 }}>{enq.preferredService}</div>}
-                      <div style={{ fontSize: '0.84rem', fontWeight: 600, color: '#A87912' }}>Date: {enq.preferredDate}</div>
+                      <div style={{ fontSize: '0.84rem', fontWeight: 600, color: '#7A5408' }}>Date: {enq.preferredDate}</div>
                     </td>
                     <td style={{ maxWidth: '240px', fontSize: '0.84rem', color: '#5E584D' }}>
                       {enq.message || '—'}
